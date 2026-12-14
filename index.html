@@ -32,19 +32,24 @@ layout: default
 <section class="wrap list">
   <h2 class="sec-title">기술 글</h2>
   <input class="search" type="search" placeholder="제목 검색" aria-label="포스트 검색">
-  <div class="chips" role="group" aria-label="분류">
+  <div class="chips" role="group" aria-label="직군">
     <button class="chip is-on" type="button" data-cat="">전체</button>
-    {%- for c in site.categories_order %}<button class="chip" type="button" data-cat="{{ c }}">{{ c }}</button>{% endfor %}
+    {%- for g in site.data.competencies %}<button class="chip" type="button" data-cat="{{ g.name }}">{{ g.name }}</button>{% endfor %}
   </div>
+  {%- for g in site.data.competencies %}
+  <div class="subchips" role="group" aria-label="{{ g.name }} 세부 역량" data-for="{{ g.name }}" hidden>
+    {%- for c in g.items %}{% assign n = site.posts | where: "category", g.name | where: "competency", c | size %}<button class="subchip" type="button" data-comp="{{ c }}">{{ c }}<span>{{ n }}</span></button>{% endfor %}
+  </div>
+  {%- endfor %}
 
   {%- if site.posts.size > 0 %}
   <ul class="posts">
     {%- for post in site.posts %}
-    <li class="post-row" data-cat="{{ post.category }}">
+    <li class="post-row" data-cat="{{ post.category }}" data-comp="{{ post.competency }}">
       <a href="{{ post.url | relative_url }}">
         <h3 class="post-row__title">{{ post.title }}</h3>
         {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
-        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.category %}<span>{{ post.category }}</span>{% endif %}</p>
+        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.category %}<span>{{ post.category }}</span>{% endif %}{% if post.competency %}<span>{{ post.competency }}</span>{% endif %}</p>
       </a>
     </li>
     {%- endfor %}

@@ -6,12 +6,6 @@ blog_url: "https://paaaraaaeaaa.github.io/my-blog/"
 github_url: "https://github.com/paaaraaaeaaa"
 email: "yerin067@gmail.com"
 
-# 목록 분류 칩. 글의 category는 이 중 하나를 그대로 쓴다
-categories_order:
-  - 프론트엔드 역량
-  - 백엔드 역량
-  - 프로덕트 엔지니어 역량
-  - 프로덕트 매니저 역량
 timezone: "Asia/Seoul"
 permalink: /posts/:title/
 markdown: kramdown
@@ -19,7 +13,7 @@ kramdown:
   input: GFM
 exclude: [README.md, Gemfile, Gemfile.lock]
 
-# 글 Front Matter: title, date, excerpt, category(필터 칩 하나), cover(선택, 대표 이미지 경로)
+# 글 Front Matter는 _templates/post.md 참고. 분류 목록은 _data/competencies.yml
 defaults:
   - scope: { path: "", type: "posts" }
     values: { layout: post }
