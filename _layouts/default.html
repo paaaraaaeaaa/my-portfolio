@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
+<script>
+  /* 테마: 블로그와 같은 키(theme)를 써서 선택을 함께 기억한다. 저장된 선택 > 기기 설정 > 다크 */
+  (function () {
+    var t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+<link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar__inner">
+    <a class="bar__logo" href="{{ '/' | relative_url }}"><span class="sig">~/</span>portfolio</a>
+    <nav class="bar__nav" aria-label="사이트 메뉴">
+      <a href="{{ site.blog_url }}">blog</a>
+      <a href="{{ site.github_url }}" target="_blank" rel="noopener">github</a>
+      <button class="theme-toggle" type="button" aria-label="라이트/다크 모드 바꾸기">theme</button>
+    </nav>
+  </div>
+</header>
+<main>{{ content }}</main>
+<footer class="foot"><div class="wrap">© {{ site.time | date: "%Y" }} 김예린 · <a href="{{ site.blog_url }}">학습 블로그</a></div></footer>
+<script src="{{ '/assets/js/site.js' | relative_url }}"></script>
+</body>
+</html>

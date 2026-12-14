@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="wrap">
+    <p class="hero__cmd"><span class="sig">$</span> cat portfolio.md</p>
+    <h1 class="hero__title">문제를 만나고, 풀어낸 기록</h1>
+    <p class="hero__desc">{{ site.description }}<br>배운 내용은 <a href="{{ site.blog_url }}">학습 블로그</a>에, 프로젝트에서 깊게 판 이야기는 여기에 남깁니다.</p>
+  </div>
+</section>
+
+<section class="wrap list">
+  {%- assign cats = site.posts | map: "category" | compact | uniq | sort -%}
+  <input class="search" type="search" placeholder="제목 검색" aria-label="포스트 검색">
+  <div class="chips" role="group" aria-label="분류">
+    <button class="chip is-on" type="button" data-cat="">전체</button>
+    {%- for c in cats %}<button class="chip" type="button" data-cat="{{ c }}">{{ c }}</button>{% endfor %}
+  </div>
+
+  {%- if site.posts.size > 0 %}
+  <ul class="posts">
+    {%- for post in site.posts %}
+    <li class="post-row" data-cat="{{ post.category }}">
+      <a href="{{ post.url | relative_url }}">
+        <h2 class="post-row__title">{{ post.title }}</h2>
+        {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
+        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.category %}<span>{{ post.category }}</span>{% endif %}</p>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>아직 올라온 글이 없어요.</p>
+</section>

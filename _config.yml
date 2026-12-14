@@ -1,0 +1,17 @@
+title: "김예린 · Portfolio"
+description: "프로젝트에서 직접 부딪힌 문제와 해결 과정을 기록합니다."
+url: "https://paaaraaaeaaa.github.io"
+baseurl: "/my-portfolio"
+blog_url: "https://paaaraaaeaaa.github.io/my-blog/"
+github_url: "https://github.com/paaaraaaeaaa"
+timezone: "Asia/Seoul"
+permalink: /posts/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+exclude: [README.md, Gemfile, Gemfile.lock]
+
+# 글 Front Matter: title, date, excerpt, category(필터 칩 하나), cover(선택, 대표 이미지 경로)
+defaults:
+  - scope: { path: "", type: "posts" }
+    values: { layout: post }
