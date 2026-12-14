@@ -38,18 +38,20 @@ layout: default
   </div>
   {%- for g in site.data.competencies %}
   <div class="subchips" role="group" aria-label="{{ g.name }} 세부 역량" data-for="{{ g.name }}" hidden>
-    {%- for c in g.items %}{% assign n = site.posts | where: "category", g.name | where: "competency", c | size %}<button class="subchip" type="button" data-comp="{{ c }}">{{ c }}<span>{{ n }}</span></button>{% endfor %}
+    {%- for c in g.items %}<button class="subchip" type="button" data-comp="{{ c }}">{{ c }}<span>0</span></button>{% endfor %}
   </div>
   {%- endfor %}
 
   {%- if site.posts.size > 0 %}
   <ul class="posts">
     {%- for post in site.posts %}
-    <li class="post-row" data-cat="{{ post.category }}" data-comp="{{ post.competency }}">
+    {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture -%}
+    {%- capture comps %}{% for r in post.roles %}|{{ r.name }}/{{ r.main }}{% for c in r.items %}|{{ r.name }}/{{ c }}{% endfor %}{% endfor %}|{% endcapture %}
+    <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}">
       <a href="{{ post.url | relative_url }}">
         <h3 class="post-row__title">{{ post.title }}</h3>
         {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
-        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.category %}<span>{{ post.category }}</span>{% endif %}{% if post.competency %}<span>{{ post.competency }}</span>{% endif %}</p>
+        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% assign r0 = post.roles | first %}{% if r0 %}<span>{{ r0.name }} · {{ r0.main }}</span>{% endif %}{% if post.project %}<span>{{ post.project }}</span>{% endif %}</p>
       </a>
     </li>
     {%- endfor %}
