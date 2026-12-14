@@ -1,0 +1,59 @@
+/* 컴포넌트 스타일. 값은 tokens.css(블로그에서 복사)의 변수만 쓴다. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-sans); line-height: var(--lh-body); word-break: keep-all; }
+a { color: inherit; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 var(--s-5); }
+.sig { color: var(--c-signal); }
+:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
+
+/* 상단바 */
+.bar { position: sticky; top: 0; z-index: 10; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
+.bar__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.bar__logo { font-family: var(--font-ui); font-weight: var(--fw-bold); text-decoration: none; }
+.bar__nav { display: flex; align-items: center; gap: var(--s-4); font-family: var(--font-ui); font-size: var(--fs-sm); }
+.bar__nav a { color: var(--c-text-2); text-decoration: none; }
+.bar__nav a:hover { color: var(--c-signal); }
+.theme-toggle { font: inherit; color: var(--c-text-2); background: none; border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-1) var(--s-2); cursor: pointer; }
+.theme-toggle:hover { color: var(--c-signal); border-color: var(--c-signal); }
+
+/* 첫 화면 */
+.hero { background: var(--c-surface); border-bottom: 1px solid var(--c-line); padding: var(--s-8) 0; }
+.hero__cmd { margin: 0 0 var(--s-3); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
+.hero__title { margin: 0 0 var(--s-3); font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
+.hero__desc { margin: 0; color: var(--c-text-2); }
+.hero__desc a { color: var(--c-signal); }
+
+/* 목록 */
+.list { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+.search { width: 100%; font: inherit; color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); }
+.search:focus { border-color: var(--c-signal); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 var(--s-5); }
+.chip { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); background: none; border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-1) var(--s-3); cursor: pointer; }
+.chip:hover { border-color: var(--c-signal); }
+.chip.is-on { color: var(--c-bg); background: var(--c-signal); border-color: var(--c-signal); }
+.posts { list-style: none; margin: 0; padding: 0; }
+.post-row { border-top: 1px solid var(--c-line); }
+.post-row a { display: block; padding: var(--s-5) 0; text-decoration: none; }
+.post-row a:hover .post-row__title { color: var(--c-signal); }
+.post-row__title { margin: 0 0 var(--s-2); font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.post-row__excerpt { margin: 0 0 var(--s-2); color: var(--c-text-2); }
+.meta { margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.meta span + span::before { content: "|"; margin: 0 var(--s-2); color: var(--c-line-strong); }
+.empty { padding: var(--s-6) 0; border-top: 1px solid var(--c-line); color: var(--c-text-3); }
+
+/* 글 */
+.article { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+.article__cover { display: block; width: 100%; border-radius: var(--r-md); margin-bottom: var(--s-6); }
+.article__title { margin: 0 0 var(--s-3); font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
+.article__body { margin-top: var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--c-line); font-size: var(--fs-md); }
+.article__body a { color: var(--c-signal); }
+.article__body pre { background: var(--c-code-bg); color: var(--c-code-text); padding: var(--s-4); border-radius: var(--r-sm); overflow-x: auto; }
+.article__body img { max-width: 100%; }
+.article__back a { color: var(--c-text-3); font-family: var(--font-ui); font-size: var(--fs-sm); }
+
+.foot { border-top: 1px solid var(--c-line); padding: var(--s-5) 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+
+@media (max-width: 640px) {
+  .hero { padding: var(--s-6) 0; }
+  .hero__title, .article__title { font-size: var(--fs-2xl); }
+}

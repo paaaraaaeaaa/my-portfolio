@@ -1,0 +1,132 @@
+/* =====================================================================
+   tokens.css — 디자인 토큰 (Single Source of Truth)
+   ---------------------------------------------------------------------
+   사이트의 모든 색·글꼴·간격·모서리·그림자 값은 여기에만 존재한다.
+   site.css와 페이지 템플릿은 var(--...)만 쓰고, 색상 코드(#hex)를
+   직접 쓰지 않는다. 분위기를 바꾸고 싶으면 이 파일만 고치면 된다.
+   규칙 설명은 저장소 루트의 DESIGN.md 참고.
+
+   테마: 기본(:root)은 다크, :root[data-theme="light"]는 라이트.
+   새 색 토큰을 추가하면 반드시 두 블록 모두에 값을 넣는다.
+   코드 블록(--c-code-*)은 두 테마 모두 어두운 색을 유지한다(문법 색이 다크용).
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+  /* ---------- Color · 공간(배경) ---------- */
+  --c-bg:            #0D1117;  /* 페이지 배경: 터미널 먹색 */
+  --c-surface:       #10151C;  /* 패널·카드 배경 */
+  --c-surface-2:     #161B22;  /* 한 단계 올라온 면(hover, 표 헤더) */
+  --c-line:          #21262D;  /* 기본 구분선 */
+  --c-line-strong:   #30363D;  /* 강조 구분선, 입력창 테두리 */
+  --c-code-bg:       #0A0E14;  /* 코드 블록 배경 (두 테마 공통으로 어두움) */
+  --c-code-ui-bg:    #161B22;  /* 코드 블록 안 버튼·라벨 */
+  --c-code-ui-line:  #30363D;
+  --c-code-ui-text:  #8B949E;
+  --c-code-text:     #E6EDF3;
+
+  /* ---------- Color · 글자 ---------- */
+  --c-text:          #E6EDF3;  /* 본문 */
+  --c-text-2:        #B4BEC8;  /* 보조 설명 */
+  --c-text-3:        #8B949E;  /* 날짜, 캡션 등 가장 약한 글자 */
+
+  /* ---------- Color · 신호(포인트) ---------- */
+  --c-signal:        #7EE787;  /* 메인 포인트: 프롬프트 초록 (링크·활성·진행) */
+  --c-signal-soft:   color-mix(in srgb, var(--c-signal) 14%, transparent);
+  --c-signal-line:   color-mix(in srgb, var(--c-signal) 42%, transparent);
+
+  /* ---------- Color · 카테고리 (정보 전달용, 장식 금지) ---------- */
+  --c-cloud:         #79C0FF;  /* Cloud    — 시안 */
+  --c-database:      #F778BA;  /* Database — 마젠타 */
+  --c-projects:      #E3B341;  /* Projects — 앰버 */
+
+  /* ---------- Color · 상태 (콜아웃) ---------- */
+  --c-info:          #79C0FF;
+  --c-danger:        #FF7B72;
+  --c-success:       #7EE787;
+  --c-warning:       #E3B341;
+
+  /* ---------- Effect ---------- */
+  --glow:            none;   /* 터미널 스킨: 빛 번짐 쓰지 않음 */
+  --shadow-pop:      0 12px 32px rgba(0,0,0,.35);      /* 떠 있는 요소(검색창 등)에만 */
+  --focus-ring:      0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-signal);
+
+  /* ---------- Type ---------- */
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "D2Coding", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Pretendard Variable", "Pretendard", monospace;
+  --font-ui:   var(--font-mono);   /* 제목·메뉴·라벨·숫자 (한글은 Pretendard로 자동 대체) */
+
+  /* 1rem = 16px (모바일) / 17px (1024px 이상). site.css 1장 참고 */
+  --fs-xs:   .875rem;   /* 14~15px 캡션 */
+  --fs-sm:   1rem;      /* 16~17px 메타·버튼 */
+  --fs-base: 1.0625rem; /* 17~18px 본문 */
+  --fs-md:   1.1875rem; /* 19px h4 / 카드 제목 */
+  --fs-lg:   1.375rem;  /* 22px h3 */
+  --fs-xl:   1.75rem;   /* 28px h2 */
+  --fs-2xl:  2.25rem;   /* 36px 페이지 제목 */
+  --fs-3xl:  3rem;      /* 48px 홈 대시보드 숫자 */
+
+  --lh-body:  1.8;      /* 한글 본문 */
+  --lh-tight: 1.3;      /* 제목 */
+  --ls-tight: -.02em;   /* 제목 자간 */
+  --ls-body:  -.01em;   /* 본문 자간 */
+
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-bold:    650;
+  --fw-heavy:   700;
+
+  /* ---------- Space (4px 기반) ---------- */
+  --s-1: .25rem;  --s-2: .5rem;  --s-3: .75rem;  --s-4: 1rem;
+  --s-5: 1.5rem;  --s-6: 2rem;   --s-7: 3rem;    --s-8: 4rem;
+
+  /* ---------- Radius (계층별로 다르게) ---------- */
+  --r-sm: 2px;    /* 칩, 버튼, 작은 박스 */
+  --r-md: 4px;    /* 카드, 패널, 표 */
+  --r-lg: 6px;    /* 홈 터미널 창 */
+  --r-pill: 2px;   /* (예전 알약 자리) 터미널 스킨에서는 각지게 */
+
+  /* ---------- Layout ---------- */
+  --site-max-width: 1320px;
+  --measure: 44rem;          /* 본문 한 줄 최대 폭 (한글 약 40자) */
+  --fixed-offset: 110px;     /* JS가 상단바+경로 높이로 덮어씀 */
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --dur-fast: .15s;
+  --dur-slow: 1.2s;
+  --dur-mid: .35s;           /* hover 이동·팝 */
+  --dur-reveal: .55s;        /* 스크롤 등장 */
+  --stagger: 55ms;           /* 목록 항목 사이 간격 (JS가 --i를 넣음) */
+}
+
+/* ---------------------------------------------------------------------
+   라이트 테마: 색만 바꾼다. 글꼴·간격·모서리는 위 값을 그대로 쓴다.
+   카테고리·상태 색은 흰 배경에서 글자로 읽히도록(대비 4.5:1 이상) 한 단계 진하게.
+   --------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --c-bg:            #FFFFFF;
+  --c-surface:       #F6F8FA;
+  --c-surface-2:     #EAEEF2;
+  --c-line:          #D8DEE4;
+  --c-line-strong:   #C3CBD3;
+
+  --c-text:          #1F2328;
+  --c-text-2:        #3D444D;
+  --c-text-3:        #57606A;
+
+  --c-signal:        #1A7F37;
+
+  --c-cloud:         #0969DA;
+  --c-database:      #BF3989;
+  --c-projects:      #9A6700;
+
+  --c-info:          #0969DA;
+  --c-danger:        #CF222E;
+  --c-success:       #1A7F37;
+  --c-warning:       #9A6700;
+
+  --glow:            none;
+  --shadow-pop:      0 12px 32px rgba(20,20,40,.12);
+}
