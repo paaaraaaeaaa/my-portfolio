@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-sans); line-height: var(--lh-body); word-break: keep-all; }
 a { color: inherit; }
-.wrap { max-width: 880px; margin: 0 auto; padding: 0 var(--s-5); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--s-5); }
 .sig { color: var(--c-signal); }
 :focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
 
@@ -21,10 +21,22 @@ a { color: inherit; }
 .hero__cmd { margin: 0 0 var(--s-3); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
 .hero__title { margin: 0 0 var(--s-3); font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
 .hero__desc { margin: 0; color: var(--c-text-2); }
-.hero__desc a { color: var(--c-signal); }
+.hero__role { margin-left: var(--s-2); color: var(--c-text-2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+.btn { display: inline-flex; align-items: center; font-weight: var(--fw-bold); text-decoration: none; color: var(--c-text); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-2) var(--s-4); }
+.btn:hover { border-color: var(--c-signal); color: var(--c-signal); }
+.btn--solid { color: var(--c-bg); background: var(--c-text); border-color: var(--c-text); }
+.btn--solid:hover { color: var(--c-bg); background: var(--c-signal); border-color: var(--c-signal); }
+
+/* 포트폴리오 장표 */
+.sec-title { margin: 0 0 var(--s-4); font-size: var(--fs-xl); }
+.deck { padding-top: var(--s-7); }
+.deck__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.deck__open { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-signal); text-decoration: none; }
+.deck__frame { display: block; width: 100%; height: 80vh; min-height: 480px; border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-surface); }
 
 /* 목록 */
-.list { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+.list { padding-top: var(--s-7); padding-bottom: var(--s-8); }
 .search { width: 100%; font: inherit; color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); }
 .search:focus { border-color: var(--c-signal); outline: none; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 var(--s-5); }
@@ -42,7 +54,7 @@ a { color: inherit; }
 .empty { padding: var(--s-6) 0; border-top: 1px solid var(--c-line); color: var(--c-text-3); }
 
 /* 글 */
-.article { padding-top: var(--s-6); padding-bottom: var(--s-8); }
+.article { max-width: 880px; padding-top: var(--s-6); padding-bottom: var(--s-8); }
 .article__cover { display: block; width: 100%; border-radius: var(--r-md); margin-bottom: var(--s-6); }
 .article__title { margin: 0 0 var(--s-3); font-size: var(--fs-3xl); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
 .article__body { margin-top: var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--c-line); font-size: var(--fs-md); }
@@ -55,5 +67,17 @@ a { color: inherit; }
 
 @media (max-width: 640px) {
   .hero { padding: var(--s-6) 0; }
+  .wrap { padding: 0 var(--s-4); }
+  .bar__inner { gap: var(--s-3); }
+  .bar__nav { gap: var(--s-3); font-size: var(--fs-xs); }
   .hero__title, .article__title { font-size: var(--fs-2xl); }
 }
+
+/* 첫 화면 두 칸: 소개 | 핵심 수치 */
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
+.proof { margin: 0; border-top: 1px solid var(--c-line-strong); }
+.proof__row { padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
+.proof dt { font-family: var(--font-ui); font-size: var(--fs-xl); font-weight: var(--fw-bold); color: var(--c-signal); font-variant-numeric: tabular-nums; }
+.proof dd { margin: var(--s-1) 0 0; font-size: var(--fs-sm); color: var(--c-text-2); }
+.proof dd span { margin-left: var(--s-2); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+@media (max-width: 800px) { .hero__grid { grid-template-columns: 1fr; gap: var(--s-6); } }

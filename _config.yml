@@ -4,6 +4,14 @@ url: "https://paaaraaaeaaa.github.io"
 baseurl: "/my-portfolio"
 blog_url: "https://paaaraaaeaaa.github.io/my-blog/"
 github_url: "https://github.com/paaaraaaeaaa"
+email: "yerin067@gmail.com"
+
+# 목록 분류 칩. 글의 category는 이 중 하나를 그대로 쓴다
+categories_order:
+  - 프론트엔드 역량
+  - 백엔드 역량
+  - 프로덕트 엔지니어 역량
+  - 프로덕트 매니저 역량
 timezone: "Asia/Seoul"
 permalink: /posts/:title/
 markdown: kramdown

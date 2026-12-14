@@ -2,19 +2,39 @@
 layout: default
 ---
 <section class="hero">
-  <div class="wrap">
-    <p class="hero__cmd"><span class="sig">$</span> cat portfolio.md</p>
-    <h1 class="hero__title">문제를 만나고, 풀어낸 기록</h1>
-    <p class="hero__desc">{{ site.description }}<br>배운 내용은 <a href="{{ site.blog_url }}">학습 블로그</a>에, 프로젝트에서 깊게 판 이야기는 여기에 남깁니다.</p>
+  <div class="wrap hero__grid">
+    <div>
+      <p class="hero__cmd"><span class="sig">$</span> whoami <span class="hero__role">신입 백엔드 개발자 · 김예린</span></p>
+      <h1 class="hero__title">동시 요청에도 예약과 인증이 틀리지 않게, 테스트로 증명합니다.</h1>
+      <p class="hero__desc">웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p>
+      <div class="actions">
+        <a class="btn btn--solid" href="{{ '/assets/portfolio.pdf' | relative_url }}" download="김예린_포트폴리오.pdf">포트폴리오 PDF ↓</a>
+        <a class="btn" href="#deck">장표 바로 보기</a>
+      </div>
+    </div>
+    {%- comment -%} 수치는 포트폴리오 PDF 2·8·17쪽 기준. PDF를 고치면 같이 고친다 {%- endcomment %}
+    <dl class="proof" aria-label="핵심 수치">
+      <div class="proof__row"><dt>440ms → 5.1ms</dt><dd>조회 평균 응답, 정비소별 캐시 재사용<span>차곡</span></dd></div>
+      <div class="proof__row"><dt>8 / 8 라운드</dt><dd>동시 예약을 행 잠금으로 1건만 저장<span>차곡</span></dd></div>
+      <div class="proof__row"><dt>1 → 0건</dt><dd>탈퇴 취소 경쟁 재현 테스트 실패<span>MoneyBeetle</span></dd></div>
+    </dl>
   </div>
 </section>
 
+<section class="wrap deck" id="deck">
+  <div class="deck__head">
+    <h2 class="sec-title">포트폴리오 장표</h2>
+    <a class="deck__open" href="{{ '/assets/portfolio.pdf' | relative_url }}" target="_blank" rel="noopener">새 창에서 크게 보기 →</a>
+  </div>
+  <iframe class="deck__frame" src="{{ '/assets/portfolio.pdf' | relative_url }}#view=FitH" title="김예린 포트폴리오 PDF" loading="lazy"></iframe>
+</section>
+
 <section class="wrap list">
-  {%- assign cats = site.posts | map: "category" | compact | uniq | sort -%}
+  <h2 class="sec-title">기술 글</h2>
   <input class="search" type="search" placeholder="제목 검색" aria-label="포스트 검색">
   <div class="chips" role="group" aria-label="분류">
     <button class="chip is-on" type="button" data-cat="">전체</button>
-    {%- for c in cats %}<button class="chip" type="button" data-cat="{{ c }}">{{ c }}</button>{% endfor %}
+    {%- for c in site.categories_order %}<button class="chip" type="button" data-cat="{{ c }}">{{ c }}</button>{% endfor %}
   </div>
 
   {%- if site.posts.size > 0 %}
@@ -22,7 +42,7 @@ layout: default
     {%- for post in site.posts %}
     <li class="post-row" data-cat="{{ post.category }}">
       <a href="{{ post.url | relative_url }}">
-        <h2 class="post-row__title">{{ post.title }}</h2>
+        <h3 class="post-row__title">{{ post.title }}</h3>
         {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
         <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.category %}<span>{{ post.category }}</span>{% endif %}</p>
       </a>
