@@ -91,3 +91,5 @@ a { color: inherit; }
 .subchip.is-on { color: var(--c-signal); background: var(--c-surface-2); }
 .tags { margin: var(--s-2) 0 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .tags span + span { margin-left: var(--s-2); }
+.roles { list-style: none; margin: var(--s-3) 0 0; padding: 0; font-size: var(--fs-sm); color: var(--c-text-2); }
+.roles b { color: var(--c-signal); font-weight: var(--fw-medium); margin-right: var(--s-2); }
