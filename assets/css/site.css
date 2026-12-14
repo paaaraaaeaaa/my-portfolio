@@ -1,5 +1,6 @@
 /* 컴포넌트 스타일. 값은 tokens.css(블로그에서 복사)의 변수만 쓴다. */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-sans); line-height: var(--lh-body); word-break: keep-all; }
 a { color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--s-5); }
@@ -81,3 +82,12 @@ a { color: inherit; }
 .proof dd { margin: var(--s-1) 0 0; font-size: var(--fs-sm); color: var(--c-text-2); }
 .proof dd span { margin-left: var(--s-2); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 @media (max-width: 800px) { .hero__grid { grid-template-columns: 1fr; gap: var(--s-6); } }
+
+/* 세부 역량 칩: 직군을 고르면 그 직군 것만 보인다 */
+.subchips { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); margin: calc(-1 * var(--s-3)) 0 var(--s-5); padding: var(--s-3) 0 0 var(--s-3); border-left: 2px solid var(--c-signal-line); }
+.subchip { font: inherit; font-size: var(--fs-xs); color: var(--c-text-3); background: none; border: 0; padding: var(--s-1) var(--s-2); border-radius: var(--r-sm); cursor: pointer; }
+.subchip span { margin-left: var(--s-1); font-family: var(--font-ui); color: var(--c-text-3); }
+.subchip:hover { color: var(--c-text); background: var(--c-surface-2); }
+.subchip.is-on { color: var(--c-signal); background: var(--c-surface-2); }
+.tags { margin: var(--s-2) 0 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.tags span + span { margin-left: var(--s-2); }
