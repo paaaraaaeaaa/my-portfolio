@@ -49,3 +49,34 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
     });
   });
 })();
+
+// 포트폴리오 장표: PDF.js로 쪽마다 canvas에 그린다 (브라우저 PDF 툴바·다운로드 버튼 없음)
+// ponytail: 처음 한 번 컨테이너 너비로 그리고, 창 크기를 바꾸면 CSS로만 늘이고 줄인다
+(function () {
+  var box = document.querySelector('.deck__frame[data-pdf]');
+  if (!box) return;
+  var CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+  box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  new IntersectionObserver(function (es, io) {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    import(CDN + 'build/pdf.min.mjs').then(function (pdfjs) {
+      pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
+      return pdfjs.getDocument({ url: box.dataset.pdf, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
+    }).then(async function (pdf) {
+      box.textContent = '';
+      var w = box.clientWidth * (window.devicePixelRatio || 1);
+      for (var i = 1; i <= pdf.numPages; i++) {
+        var page = await pdf.getPage(i);
+        var vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width });
+        var c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        c.setAttribute('aria-label', i + '쪽');
+        box.appendChild(c);
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      }
+    }).catch(function () {
+      box.innerHTML = '<p class="deck__msg">장표를 불러오지 못했어요. 새로고침해 주세요.</p>';
+    });
+  }, { rootMargin: '400px' }).observe(box);
+})();
