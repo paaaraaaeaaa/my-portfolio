@@ -16,78 +16,162 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   swapThemeImages(t);
 });
 
-// 목록: 제목 검색 + 직군 칩 → 세부 역량 칩 (index에만 있음). 글의 roles를 data-roles·data-comps로 받는다
+// 기술 글: 직군 탭. "전체"면 사이드바 없이 글만, 직군을 고르면 그 직군의 세부 역량 목록이 왼쪽에 나온다.
+// 글은 data-roles "|직군|", data-comps "|직군/역량|"
 (function () {
-  var search = document.querySelector('.search');
-  if (!search) return;
-  var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
-  var rows = all('.post-row'), chips = all('.chip'), subRows = all('.subchips'), subs = all('.subchip');
-  var empty = document.querySelector('.empty');
-  var cat = '', comp = '';
+  var sec = document.getElementById('posts');
+  if (!sec) return;
+  var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
+  var rows = all('.post-row'), tabs = all('.tab'), navs = all('.areas');
+  var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
+  var role = '', comp = '';
+  var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase(), shown = 0;
+    var pool = rows.filter(function (r) { return (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
+    navs.forEach(function (nav) {
+      nav.hidden = nav.dataset.for !== role;
+      if (nav.hidden) return;
+      all('.area', nav).forEach(function (b) {
+        var c = b.dataset.comp;
+        var cnt = c ? pool.filter(function (r) { return has(r, 'comps', role + '/' + c); }).length : pool.length;
+        b.querySelector('b').textContent = cnt;
+        b.classList.toggle('is-empty', cnt === 0);
+        b.classList.toggle('is-on', c === comp);
+      });
+    });
+    body.classList.toggle('has-side', !!role);
     rows.forEach(function (r) {
-      var ok = (!cat || r.dataset.roles.indexOf('|' + cat + '|') !== -1)
-        && (!comp || r.dataset.comps.indexOf('|' + cat + '/' + comp + '|') !== -1)
-        && r.textContent.toLowerCase().indexOf(q) !== -1;
+      var ok = pool.indexOf(r) !== -1 && (!comp || has(r, 'comps', role + '/' + comp));
       r.hidden = !ok;
       if (ok) shown++;
     });
-    empty.hidden = shown > 0;
+    if (rows.length) empty.hidden = shown > 0;
   }
-  // 세부 역량 옆 숫자: 그 역량이 달린 글 수 (주 역량·역량 모두)
-  subRows.forEach(function (row) {
-    [].slice.call(row.querySelectorAll('.subchip')).forEach(function (b) {
-      var key = '|' + row.dataset.for + '/' + b.dataset.comp + '|';
-      b.querySelector('span').textContent = rows.filter(function (r) { return r.dataset.comps.indexOf(key) !== -1; }).length;
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      role = t.dataset.role; comp = '';
+      tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t); });
+      apply();
     });
   });
+  all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; apply(); }); });
   search.addEventListener('input', apply);
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      cat = c.dataset.cat; comp = '';
-      chips.forEach(function (x) { x.classList.toggle('is-on', x === c); });
-      subRows.forEach(function (s) { s.hidden = s.dataset.for !== cat; });
-      subs.forEach(function (x) { x.classList.remove('is-on'); });
-      apply();
-    });
-  });
-  subs.forEach(function (c) {
-    c.addEventListener('click', function () {
-      comp = c.classList.contains('is-on') ? '' : c.dataset.comp;  // 다시 누르면 해제
-      subs.forEach(function (x) { x.classList.toggle('is-on', x === c && comp !== ''); });
-      apply();
-    });
-  });
+  apply();
 })();
 
-// 포트폴리오 장표: PDF.js로 쪽마다 canvas에 그린다 (브라우저 PDF 툴바·다운로드 버튼 없음)
-// ponytail: 처음 한 번 컨테이너 너비로 그리고, 창 크기를 바꾸면 CSS로만 늘이고 줄인다
+// 포트폴리오 장표: 발표자 모드. PDF.js로 쪽을 canvas에 그린다 (브라우저 PDF 툴바·다운로드 버튼 없음)
+// ponytail: 쪽 그림은 처음 무대 너비로 한 번만 그리고, 창 크기를 바꾸면 CSS로만 늘이고 줄인다
 (function () {
-  var box = document.querySelector('.deck__frame[data-pdf]');
-  if (!box) return;
+  var pv = document.querySelector('.pv[data-pdf]');
+  if (!pv) return;
   var CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
-  box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  new IntersectionObserver(function (es, io) {
-    if (!es[0].isIntersecting) return;
-    io.disconnect();
+  var $ = function (s) { return pv.querySelector(s); };
+  var main = $('.pv__main'), next = $('.pv__next'), nextCv = next.querySelector('canvas'), note = $('.pv__note'),
+      thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomCv = $('.pv__zoomcv');
+  var allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
+  var pdf, pages = [], notes = [], i = 0, n = 0, width = 0, visible = false;
+  pv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // k쪽을 너비 w로 dst canvas에 그린다
+  function draw(k, w, dst) {
+    return pdf.getPage(k + 1).then(function (page) {
+      var vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width });
+      dst.width = vp.width; dst.height = vp.height;
+      return page.render({ canvasContext: dst.getContext('2d'), viewport: vp }).promise.then(function () { return dst; });
+    });
+  }
+  // 큰 쪽 그림은 본 쪽만 한 번 만들어 둔다 (오프스크린 canvas)
+  function render(k) {
+    if (!pages[k]) pages[k] = draw(k, width, document.createElement('canvas'));
+    return pages[k];
+  }
+  // 노트: 그 쪽에서 글자가 가장 큰 줄(쪽 제목)만 그대로 옮긴다. 본문은 그림 속 글자와 섞여서 쓰지 않는다
+  function noteOf(k) {
+    if (!notes[k]) notes[k] = pdf.getPage(k + 1).then(function (page) { return page.getTextContent(); }).then(function (tc) {
+      var items = tc.items.filter(function (t) { return t.str.trim(); });
+      if (!items.length) return '';
+      var max = Math.max.apply(null, items.map(function (t) { return Math.abs(t.transform[3]); }));
+      return items.filter(function (t) { return Math.abs(t.transform[3]) >= max * 0.95; }).map(function (t) { return t.str.trim(); }).join(' ');
+    });
+    return notes[k];
+  }
+  function paint(dst, src) {
+    dst.width = src.width; dst.height = src.height;
+    dst.getContext('2d').drawImage(src, 0, 0);
+  }
+  function show(k) {
+    if (k < 0 || k >= n) return;
+    i = k;
+    allOf('.pv__cur').forEach(function (c) { c.textContent = k + 1; });
+    allOf('.pv__btn[data-step="-1"]').forEach(function (b) { b.disabled = k === 0; });
+    allOf('.pv__btn[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
+    if (zoom.open) drawZoom(k);
+    next.hidden = k === n - 1;
+    [].forEach.call(thumbs.children, function (t, j) { t.classList.toggle('is-on', j === k); if (j === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    var on = thumbs.children[k];
+    if (on) thumbs.scrollTo({ left: on.offsetLeft - thumbs.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' });
+    main.classList.add('is-fading');
+    Promise.all([render(k), new Promise(function (r) { setTimeout(r, 120); })]).then(function (r) {
+      if (i !== k) return;
+      paint(main, r[0]);
+      main.classList.remove('is-fading');
+    });
+    if (k + 1 < n) render(k + 1).then(function (c) { if (i === k) paint(nextCv, c); });
+    noteOf(k).then(function (t) { if (i === k) note.textContent = t || (k + 1) + '쪽'; });
+  }
+
+  // 큰 그림 누르면 크게 보기: 화면 너비에 맞춰 새로 그린다 (Esc·닫기·바깥 누르면 닫힘)
+  function drawZoom(k) {
+    var w = Math.min(zoom.clientWidth || window.innerWidth, 2000) * (window.devicePixelRatio || 1);
+    draw(k, w, document.createElement('canvas')).then(function (c) { if (i === k && zoom.open) paint(zoomCv, c); });
+  }
+  $('.pv__zoomin').addEventListener('click', function () {
+    if (!n) return;
+    zoom.showModal();
+    drawZoom(i);
+  });
+  $('.pv__close').addEventListener('click', function () { zoom.close(); });
+  zoom.addEventListener('click', function (e) { if (e.target === zoom || e.target === zoomCv) zoom.close(); });
+
+  pv.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-step]');
+    if (b) show(i + Number(b.dataset.step));
+    var t = e.target.closest('.pv__thumb');
+    if (t) show(Number(t.dataset.i));
+  });
+  // ←→: 장표가 화면에 보일 때, 입력창에 쓰는 중이 아닐 때
+  document.addEventListener('keydown', function (e) {
+    if ((!visible && !zoom.open) || !n || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') { show(i + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { show(i - 1); e.preventDefault(); }
+  });
+
+  var started = false;
+  new IntersectionObserver(function (es) {
+    visible = es[0].isIntersecting;
+    if (!visible || started) return;
+    started = true;
     import(CDN + 'build/pdf.min.mjs').then(function (pdfjs) {
       pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
-      return pdfjs.getDocument({ url: box.dataset.pdf, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
-    }).then(async function (pdf) {
-      box.textContent = '';
-      var w = box.clientWidth * (window.devicePixelRatio || 1);
-      for (var i = 1; i <= pdf.numPages; i++) {
-        var page = await pdf.getPage(i);
-        var vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width });
-        var c = document.createElement('canvas');
-        c.width = vp.width; c.height = vp.height;
-        c.setAttribute('aria-label', i + '쪽');
-        box.appendChild(c);
-        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      return pdfjs.getDocument({ url: pv.dataset.pdf, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
+    }).then(async function (doc) {
+      pdf = doc; n = doc.numPages;
+      width = main.parentNode.clientWidth * (window.devicePixelRatio || 1);
+      allOf('.pv__total').forEach(function (t) { t.textContent = n; });
+      $('.pv__msg').remove();
+      for (var k = 0; k < n; k++) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pv__thumb'; b.dataset.i = k;
+        b.setAttribute('aria-label', (k + 1) + '쪽');
+        b.appendChild(document.createElement('canvas'));
+        thumbs.appendChild(b);
       }
+      show(0);
+      // 쪽 목록 그림은 뒤에서 차례로 채운다
+      for (k = 0; k < n; k++) await draw(k, 240, thumbs.children[k].firstChild);
     }).catch(function () {
-      box.innerHTML = '<p class="deck__msg">장표를 불러오지 못했어요. 새로고침해 주세요.</p>';
+      $('.laptop__screen').insertAdjacentHTML('beforeend', '<p class="pv__msg">장표를 불러오지 못했어요. 새로고침해 주세요.</p>');
     });
-  }, { rootMargin: '400px' }).observe(box);
+  }, { rootMargin: '400px' }).observe(pv);
 })();
