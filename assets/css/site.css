@@ -32,9 +32,9 @@ a { color: inherit; }
 /* 포트폴리오 장표 */
 .sec-title { margin: 0 0 var(--s-4); font-size: var(--fs-xl); }
 .deck { padding-top: var(--s-7); }
-.deck__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.deck__open { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-signal); text-decoration: none; }
-.deck__frame { display: block; width: 100%; height: 80vh; min-height: 480px; border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-surface); }
+.deck__frame { height: 80vh; min-height: 480px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-surface); }
+.deck__frame canvas { display: block; width: 100%; height: auto; border-radius: var(--r-sm); }
+.deck__msg { margin: auto; color: var(--c-text-3); font-size: var(--fs-sm); }
 
 /* 목록 */
 .list { padding-top: var(--s-7); padding-bottom: var(--s-8); }

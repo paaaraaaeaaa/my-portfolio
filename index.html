@@ -8,8 +8,7 @@ layout: default
       <h1 class="hero__title">동시 요청에도 예약과 인증이 틀리지 않게, 테스트로 증명합니다.</h1>
       <p class="hero__desc">웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p>
       <div class="actions">
-        <a class="btn btn--solid" href="{{ '/assets/portfolio.pdf' | relative_url }}" download="김예린_포트폴리오.pdf">포트폴리오 PDF ↓</a>
-        <a class="btn" href="#deck">장표 바로 보기</a>
+        <a class="btn btn--solid" href="#deck">포트폴리오 장표 보기</a>
       </div>
     </div>
     {%- comment -%} 수치는 포트폴리오 PDF 2·8·17쪽 기준. PDF를 고치면 같이 고친다 {%- endcomment %}
@@ -22,11 +21,9 @@ layout: default
 </section>
 
 <section class="wrap deck" id="deck">
-  <div class="deck__head">
-    <h2 class="sec-title">포트폴리오 장표</h2>
-    <a class="deck__open" href="{{ '/assets/portfolio.pdf' | relative_url }}" target="_blank" rel="noopener">새 창에서 크게 보기 →</a>
-  </div>
-  <iframe class="deck__frame" src="{{ '/assets/portfolio.pdf' | relative_url }}#view=FitH" title="김예린 포트폴리오 PDF" loading="lazy"></iframe>
+  <h2 class="sec-title">포트폴리오 장표</h2>
+  {%- comment -%} 브라우저 PDF 뷰어(툴바·다운로드 버튼) 대신 PDF.js로 쪽마다 canvas에 그린다. 그리는 코드는 site.js {%- endcomment %}
+  <div class="deck__frame" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표"><p class="deck__msg">장표를 불러오는 중…</p></div>
 </section>
 
 <section class="wrap list">
