@@ -20,10 +20,46 @@ layout: default
   </div>
 </section>
 
+<section class="wrap sec" id="projects">
+  <h2 class="sec-title">프로젝트</h2>
+  <ol class="projects">
+    {%- for p in site.data.projects %}
+    <li class="project">
+      <p class="project__head"><b>{{ p.name }}</b><span>모듈 {{ p.module }} · {{ p.team }}</span></p>
+      <dl class="project__body">
+        <div><dt>문제</dt><dd>{{ p.problem }}</dd></div>
+        <div><dt>한 일</dt><dd>{{ p.did }}</dd></div>
+        <div><dt>수치</dt><dd class="project__metric">{{ p.metric }}</dd></div>
+      </dl>
+      <p class="project__links"><a href="{{ site.blog_url }}{{ p.url | remove_first: '/' }}">회고 글 ↗</a>{% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener">서비스 ↗</a>{% endif %}</p>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+
 <section class="wrap deck" id="deck">
   <h2 class="sec-title">포트폴리오 장표</h2>
   {%- comment -%} 브라우저 PDF 뷰어(툴바·다운로드 버튼) 대신 PDF.js로 쪽마다 canvas에 그린다. 그리는 코드는 site.js {%- endcomment %}
   <div class="deck__frame" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표"><p class="deck__msg">장표를 불러오는 중…</p></div>
+</section>
+
+{%- assign icons = 'https://skillicons.dev/icons?perline=8&i=' %}
+<section class="wrap sec" id="stack">
+  <h2 class="sec-title">기술 스택</h2>
+  <dl class="stack">
+    {%- for g in site.data.stack %}
+    <div class="stack__row"><dt>{{ g.name }}</dt><dd><img src="{{ icons }}{{ g.ids | join: ',' }}&theme=dark" data-src-light="{{ icons }}{{ g.ids | join: ',' }}&theme=light" alt="{{ g.ids | join: ', ' }}" loading="lazy" height="40"></dd></div>
+    {%- endfor %}
+  </dl>
+</section>
+
+<section class="wrap sec" id="github">
+  <h2 class="sec-title">GitHub 활동</h2>
+  <div class="gh">
+    <img class="gh__streak" src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy">
+    <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
+  </div>
+  <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
 </section>
 
 <section class="wrap list">
@@ -55,4 +91,9 @@ layout: default
   </ul>
   {%- endif %}
   <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>아직 올라온 글이 없어요.</p>
+</section>
+
+<section class="wrap sec contact" id="contact">
+  <h2 class="sec-title">연락</h2>
+  <p class="contact__links"><a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub ↗</a><a href="{{ site.blog_url }}">학습 블로그 ↗</a><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
 </section>
