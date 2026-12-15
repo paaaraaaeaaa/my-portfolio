@@ -8,49 +8,95 @@ layout: default
       <h1 class="hero__title">동시 요청에도 예약과 인증이 틀리지 않게, 테스트로 증명합니다.</h1>
       <p class="hero__desc">웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p>
       <div class="actions">
-        <a class="btn btn--solid" href="#deck">포트폴리오 장표 보기</a>
+        <a class="btn btn--solid" href="#posts">기술 글 보기</a>
+        <a class="btn" href="#deck">포트폴리오 장표</a>
       </div>
     </div>
-    {%- comment -%} 수치는 포트폴리오 PDF 2·8·17쪽 기준. PDF를 고치면 같이 고친다 {%- endcomment %}
-    <dl class="proof" aria-label="핵심 수치">
-      <div class="proof__row"><dt>440ms → 5.1ms</dt><dd>조회 평균 응답, 정비소별 캐시 재사용<span>차곡</span></dd></div>
-      <div class="proof__row"><dt>8 / 8 라운드</dt><dd>동시 예약을 행 잠금으로 1건만 저장<span>차곡</span></dd></div>
-      <div class="proof__row"><dt>1 → 0건</dt><dd>탈퇴 취소 경쟁 재현 테스트 실패<span>MoneyBeetle</span></dd></div>
-    </dl>
+{%- assign icons = 'https://skillicons.dev/icons?perline=8&i=' %}
+    <div class="hero__stack">
+      <p class="hero__cmd"><span class="sig">$</span> ls stack/</p>
+      <dl class="stack">
+        {%- for g in site.data.stack %}
+        <div class="stack__row"><dt>{{ g.name }}</dt><dd><img src="{{ icons }}{{ g.ids | join: ',' }}&theme=dark" data-src-light="{{ icons }}{{ g.ids | join: ',' }}&theme=light" alt="{{ g.ids | join: ', ' }}" height="40"></dd></div>
+        {%- endfor %}
+      </dl>
+    </div>
   </div>
 </section>
 
-<section class="wrap sec" id="projects">
-  <h2 class="sec-title">프로젝트</h2>
-  <ol class="projects">
-    {%- for p in site.data.projects %}
-    <li class="project">
-      <p class="project__head"><b>{{ p.name }}</b><span>모듈 {{ p.module }} · {{ p.team }}</span></p>
-      <dl class="project__body">
-        <div><dt>문제</dt><dd>{{ p.problem }}</dd></div>
-        <div><dt>한 일</dt><dd>{{ p.did }}</dd></div>
-        <div><dt>수치</dt><dd class="project__metric">{{ p.metric }}</dd></div>
-      </dl>
-      <p class="project__links"><a href="{{ site.blog_url }}{{ p.url | remove_first: '/' }}">회고 글 ↗</a>{% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener">서비스 ↗</a>{% endif %}</p>
-    </li>
+{%- comment -%}
+  기술 글: 직군 탭. "전체"는 글 목록만, 직군을 고르면 왼쪽에 그 직군의 세부 역량(_data/competencies.yml 순서)이 나온다.
+  글 Front Matter roles: [{name, main, items}] → data-roles "|직군|", data-comps "|직군/역량|". 거르기는 site.js
+{%- endcomment %}
+<section class="wrap sec posts-sec" id="posts">
+  <div class="posts-sec__head">
+    <h2 class="sec-title">기술 글</h2>
+    <input class="search" type="search" placeholder="제목 검색" aria-label="기술 글 제목 검색">
+  </div>
+  <div class="tabs" role="tablist" aria-label="직군">
+    <button class="tab is-on" type="button" role="tab" aria-selected="true" data-role="">전체</button>
+    {%- for g in site.data.competencies %}<button class="tab" type="button" role="tab" aria-selected="false" data-role="{{ g.name }}">{{ g.name | remove: ' 역량' }}</button>{% endfor %}
+  </div>
+  <div class="posts-sec__body">
+    {%- for g in site.data.competencies %}
+    <nav class="areas" aria-label="{{ g.name }} 세부 역량" data-for="{{ g.name }}" hidden>
+      <button class="area is-on" type="button" data-comp=""><span>{{ g.name | remove: ' 역량' }} 전체</span><b>0</b></button>
+      {%- for c in g.items %}<button class="area" type="button" data-comp="{{ c }}"><span>{{ c }}</span><b>0</b></button>{% endfor %}
+    </nav>
     {%- endfor %}
-  </ol>
+    <div class="posts-sec__list">
+      {%- if site.posts.size > 0 %}
+      <ul class="posts">
+        {%- for post in site.posts %}
+        {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture %}
+        {%- capture comps %}{% for r in post.roles %}|{{ r.name }}/{{ r.main }}{% for c in r.items %}|{{ r.name }}/{{ c }}{% endfor %}{% endfor %}|{% endcapture -%}
+        <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}">
+          <a href="{{ post.url | relative_url }}">
+            <h3 class="post-row__title">{{ post.title }}</h3>
+            {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
+            <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.project %}<span>{{ post.project }}</span>{% endif %}{% assign r0 = post.roles | first %}{% if r0 %}<span class="meta__main">{{ r0.name | remove: ' 역량' }} · {{ r0.main }}</span>{% endif %}</p>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>{% if site.posts.size > 0 %}이 역량에 해당하는 글이 아직 없어요.{% else %}아직 올라온 글이 없어요. 첫 글을 준비하고 있어요.{% endif %}</p>
+    </div>
+  </div>
 </section>
 
 <section class="wrap deck" id="deck">
   <h2 class="sec-title">포트폴리오 장표</h2>
-  {%- comment -%} 브라우저 PDF 뷰어(툴바·다운로드 버튼) 대신 PDF.js로 쪽마다 canvas에 그린다. 그리는 코드는 site.js {%- endcomment %}
-  <div class="deck__frame" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표"><p class="deck__msg">장표를 불러오는 중…</p></div>
-</section>
-
-{%- assign icons = 'https://skillicons.dev/icons?perline=8&i=' %}
-<section class="wrap sec" id="stack">
-  <h2 class="sec-title">기술 스택</h2>
-  <dl class="stack">
-    {%- for g in site.data.stack %}
-    <div class="stack__row"><dt>{{ g.name }}</dt><dd><img src="{{ icons }}{{ g.ids | join: ',' }}&theme=dark" data-src-light="{{ icons }}{{ g.ids | join: ',' }}&theme=light" alt="{{ g.ids | join: ', ' }}" loading="lazy" height="40"></dd></div>
-    {%- endfor %}
-  </dl>
+  {%- comment -%} 발표자 모드 장표. 브라우저 PDF 뷰어(툴바·다운로드) 대신 PDF.js로 canvas에 그린다. 그리는 코드는 site.js {%- endcomment %}
+  <div class="pv" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표. 왼쪽·오른쪽 화살표로 넘깁니다">
+    <div class="pv__stage">
+      <div class="laptop">
+        <div class="laptop__screen"><button class="pv__zoomin" type="button" aria-label="크게 보기"><canvas class="pv__main" aria-hidden="true"></canvas></button><p class="pv__msg">장표를 불러오는 중…</p></div>
+        <div class="laptop__base" aria-hidden="true"></div>
+      </div>
+      <div class="pv__ctrl">
+        <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽">◀</button>
+        <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / <span class="pv__total">–</span></span>
+        <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
+      </div>
+    </div>
+    <aside class="pv__side">
+      <p class="pv__label">다음 쪽</p>
+      <button class="pv__next" type="button" data-step="1" aria-label="다음 쪽으로"><canvas aria-hidden="true"></canvas></button>
+      <p class="pv__label">노트</p>
+      <p class="pv__note"></p>
+    </aside>
+    <div class="pv__thumbs" role="group" aria-label="쪽 목록"></div>
+    <dialog class="pv__zoom" aria-label="장표 크게 보기">
+      <canvas class="pv__zoomcv" aria-hidden="true"></canvas>
+      <div class="pv__zoombar">
+        <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽">◀</button>
+        <span class="pv__count"><b class="pv__cur">1</b> / <span class="pv__total">–</span></span>
+        <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
+        <button class="pv__close" type="button" aria-label="닫기">닫기 Esc</button>
+      </div>
+    </dialog>
+  </div>
 </section>
 
 <section class="wrap sec" id="github">
@@ -60,37 +106,6 @@ layout: default
     <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
   </div>
   <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
-</section>
-
-<section class="wrap list">
-  <h2 class="sec-title">기술 글</h2>
-  <input class="search" type="search" placeholder="제목 검색" aria-label="포스트 검색">
-  <div class="chips" role="group" aria-label="직군">
-    <button class="chip is-on" type="button" data-cat="">전체</button>
-    {%- for g in site.data.competencies %}<button class="chip" type="button" data-cat="{{ g.name }}">{{ g.name }}</button>{% endfor %}
-  </div>
-  {%- for g in site.data.competencies %}
-  <div class="subchips" role="group" aria-label="{{ g.name }} 세부 역량" data-for="{{ g.name }}" hidden>
-    {%- for c in g.items %}<button class="subchip" type="button" data-comp="{{ c }}">{{ c }}<span>0</span></button>{% endfor %}
-  </div>
-  {%- endfor %}
-
-  {%- if site.posts.size > 0 %}
-  <ul class="posts">
-    {%- for post in site.posts %}
-    {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture -%}
-    {%- capture comps %}{% for r in post.roles %}|{{ r.name }}/{{ r.main }}{% for c in r.items %}|{{ r.name }}/{{ c }}{% endfor %}{% endfor %}|{% endcapture %}
-    <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}">
-      <a href="{{ post.url | relative_url }}">
-        <h3 class="post-row__title">{{ post.title }}</h3>
-        {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
-        <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% assign r0 = post.roles | first %}{% if r0 %}<span>{{ r0.name }} · {{ r0.main }}</span>{% endif %}{% if post.project %}<span>{{ post.project }}</span>{% endif %}</p>
-      </a>
-    </li>
-    {%- endfor %}
-  </ul>
-  {%- endif %}
-  <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>아직 올라온 글이 없어요.</p>
 </section>
 
 <section class="wrap sec contact" id="contact">
