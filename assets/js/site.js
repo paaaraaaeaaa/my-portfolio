@@ -1,8 +1,19 @@
+// 라이트 테마면 data-src-light 주소로, 다크면 원래 src로 (외부 이미지: skillicons, streak)
+function swapThemeImages(t) {
+  [].slice.call(document.querySelectorAll('img[data-src-light]')).forEach(function (img) {
+    if (!img.dataset.srcDark) img.dataset.srcDark = img.getAttribute('src');
+    var want = t === 'light' ? img.dataset.srcLight : img.dataset.srcDark;
+    if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+  });
+}
+swapThemeImages(document.documentElement.getAttribute('data-theme'));
+
 // 테마 토글 (블로그와 같은 localStorage 키)
 document.querySelector('.theme-toggle').addEventListener('click', function () {
   var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('theme', t); } catch (e) {}
+  swapThemeImages(t);
 });
 
 // 목록: 제목 검색 + 직군 칩 → 세부 역량 칩 (index에만 있음). 글의 roles를 data-roles·data-comps로 받는다

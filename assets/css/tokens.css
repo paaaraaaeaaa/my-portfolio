@@ -30,7 +30,7 @@
   --c-text-3:        #8B949E;  /* 날짜, 캡션 등 가장 약한 글자 */
 
   /* ---------- Color · 신호(포인트) ---------- */
-  --c-signal:        #7EE787;  /* 메인 포인트: 프롬프트 초록 (링크·활성·진행) */
+  --c-signal:        #10B981;  /* 메인 포인트: 프롬프트 초록 (링크·활성·진행) */
   --c-signal-soft:   color-mix(in srgb, var(--c-signal) 14%, transparent);
   --c-signal-line:   color-mix(in srgb, var(--c-signal) 42%, transparent);
 
@@ -87,7 +87,7 @@
 
   /* ---------- Layout ---------- */
   --site-max-width: 1320px;
-  --measure: 44rem;          /* 본문 한 줄 최대 폭 (한글 약 40자) */
+  --measure: 48rem;          /* 본문 한 줄 최대 폭 (한글 약 40자) */
   --fixed-offset: 110px;     /* JS가 상단바+경로 높이로 덮어씀 */
 
   /* ---------- Motion ---------- */
@@ -116,7 +116,7 @@
   --c-text-2:        #3D444D;
   --c-text-3:        #57606A;
 
-  --c-signal:        #1A7F37;
+  --c-signal:        #0F766E;
 
   --c-cloud:         #0969DA;
   --c-database:      #BF3989;

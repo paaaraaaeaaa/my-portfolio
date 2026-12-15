@@ -1,0 +1,7 @@
+# 홈 "기술 스택". id는 skillicons.dev 아이콘 이름 (블로그 C:\my-blog\_data\skills.yml 과 같은 id)
+- name: 백엔드
+  ids: [java, spring, nodejs, ts]
+- name: 데이터
+  ids: [mysql, postgres, supabase, py]
+- name: 인프라·도구
+  ids: [git, github, vercel, postman]

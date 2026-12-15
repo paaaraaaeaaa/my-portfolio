@@ -1,0 +1,24 @@
+# 홈 "프로젝트" 줄. 블로그 C:\my-blog\_posts\Projects 의 결과물 글(type 없음)만 근거로 쓴다. 최신이 위.
+# url은 블로그 permalink(/:categories/:title/) 기준
+- name: 차곡
+  module: 3
+  team: 5인 팀 · PM, 예약 백엔드
+  problem: 소규모 정비소의 정비 기록이 다음 방문으로 이어지지 않음
+  did: 예약 → 방문 → 기록 → 재점검 → 연락 → 재예약 순환에 집중, 동시 예약은 행 잠금과 READ COMMITTED로 막음
+  metric: 동시 예약 5건 중 1건만 성공(나머지 409) · 동시 사용자 100명 p95 75ms, 실패 0
+  url: /projects/chagok/
+- name: MoneyBeetle
+  module: 2
+  team: 4인 팀 · 회원·인증
+  problem: 탈퇴 본인 확인 창을 닫아도 이미 출발한 요청이 인증 상태를 되살림
+  did: 잠금을 더 거는 대신 취소 세대값으로 늦은 요청을 거르고, 재현 테스트로 고정
+  metric: 취소 경쟁 재현 테스트 1건 실패 → 0건 · 팀 API 153개 모두 구현
+  url: /projects/moneybeetle/
+- name: p:nder
+  module: 1
+  team: 4인 팀
+  problem: 여럿이 가는 여행인데 장소를 하나의 동선으로 합치는 일은 수작업
+  did: AI가 일정과 동선을 만들고 같은 화면에서 고치는 플래너를 기획부터 배포까지, 배포 뒤 셀프 보안 진단
+  metric: 동시 사용자 20명 부하 테스트 실패 0건 · 업무 분석 행위자 3명 → 7명 보정
+  url: /projects/pinder/
+  live_url: https://pinder-one.vercel.app/
