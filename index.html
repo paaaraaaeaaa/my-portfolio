@@ -61,6 +61,11 @@ layout: default
       </ul>
       {%- endif %}
       <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>{% if site.posts.size > 0 %}이 역량에 해당하는 글이 아직 없어요.{% else %}아직 올라온 글이 없어요. 첫 글을 준비하고 있어요.{% endif %}</p>
+      <nav class="pager" aria-label="기술 글 쪽 넘김" hidden>
+        <button class="pv__btn pager__btn" type="button" data-step="-1" aria-label="이전 쪽">◀</button>
+        <span class="pager__num"><b class="pager__cur">1</b> / <span class="pager__total">1</span></span>
+        <button class="pv__btn pager__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
+      </nav>
     </div>
   </div>
 </section>

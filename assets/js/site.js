@@ -17,14 +17,15 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
 });
 
 // 기술 글: 직군 탭. "전체"면 사이드바 없이 글만, 직군을 고르면 그 직군의 세부 역량 목록이 왼쪽에 나온다.
-// 글은 data-roles "|직군|", data-comps "|직군/역량|"
+// 글은 data-roles "|직군|", data-comps "|직군/역량|". 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
 (function () {
   var sec = document.getElementById('posts');
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
   var rows = all('.post-row'), tabs = all('.tab'), navs = all('.areas');
   var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var role = '', comp = '';
+  var role = '', comp = '', page = 0, PER = 3;
+  var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase(), shown = 0;
@@ -41,22 +42,37 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
       });
     });
     body.classList.toggle('has-side', !!role);
+    var hits = pool.filter(function (r) { return !comp || has(r, 'comps', role + '/' + comp); });
+    var pages = Math.max(1, Math.ceil(hits.length / PER));
+    page = Math.min(page, pages - 1);
     rows.forEach(function (r) {
-      var ok = pool.indexOf(r) !== -1 && (!comp || has(r, 'comps', role + '/' + comp));
-      r.hidden = !ok;
-      if (ok) shown++;
+      var i = hits.indexOf(r);
+      r.hidden = i < page * PER || i >= (page + 1) * PER;
     });
+    shown = hits.length;
     if (rows.length) empty.hidden = shown > 0;
+    pager.hidden = pages < 2;
+    pager.querySelector('.pager__cur').textContent = page + 1;
+    pager.querySelector('.pager__total').textContent = pages;
+    pbtn[0].disabled = page === 0;
+    pbtn[1].disabled = page >= pages - 1;
   }
+  function reset() { page = 0; apply(); }
+  pbtn.forEach(function (b) {
+    b.addEventListener('click', function () {
+      page += +b.dataset.step; apply();
+      sec.scrollIntoView({ block: 'start' });
+    });
+  });
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
       role = t.dataset.role; comp = '';
       tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t); });
-      apply();
+      reset();
     });
   });
-  all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; apply(); }); });
-  search.addEventListener('input', apply);
+  all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; reset(); }); });
+  search.addEventListener('input', reset);
   apply();
 })();
 

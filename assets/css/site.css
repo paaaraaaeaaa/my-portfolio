@@ -144,6 +144,9 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .meta { margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .meta span + span::before { content: "|"; margin: 0 var(--s-2); color: var(--c-line-strong); }
 .empty { padding: var(--s-6) 0; border-top: 1px solid var(--c-line); color: var(--c-text-3); }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--c-line); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
+.pager[hidden] { display: none; }
+.pager__cur { color: var(--c-text); font-weight: 600; }
 
 /* 글 */
 .article { max-width: 880px; padding-top: var(--s-6); padding-bottom: var(--s-8); }
