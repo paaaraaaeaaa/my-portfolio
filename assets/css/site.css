@@ -30,7 +30,7 @@ a { color: inherit; }
 .btn--solid:hover { color: var(--c-bg); background: var(--c-signal); border-color: var(--c-signal); }
 
 /* 포트폴리오 장표 */
-.sec-title { margin: 0 0 var(--s-4); font-size: var(--fs-xl); }
+.sec-title { margin: 0 0 var(--s-6); font-size: var(--fs-xl); }
 
 /* 발표자 모드: 왼쪽 큰 쪽(노트북 틀) + 오른쪽 다음 쪽·노트 + 아래 쪽 목록 */
 .pv { display: grid; grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr); gap: var(--s-6); outline: none; }
@@ -58,6 +58,18 @@ a { color: inherit; }
 .pv__thumb:hover { opacity: .85; }
 .pv__thumb.is-on { opacity: 1; border-color: var(--c-signal); outline: 2px solid var(--c-signal); outline-offset: 2px; }   /* 지금 쪽: 초록 테두리 + 바깥선, 흐림 없음 */
 .pv__thumb canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 넓은 화면: 왼쪽 장표(+쪽 번호·도구)를 sticky로, 오른쪽 칸에 다음 쪽·노트·쪽 목록. 쪽 목록을 내려 보는 동안 장표가 그 자리에 있고, 섹션이 끝나면 함께 올라간다 */
+@media (min-width: 1025px) {
+  .pv { grid-template-columns: minmax(0, 2.4fr) minmax(16rem, 1fr); row-gap: 0; align-items: start; }
+  .pv__stage { grid-row: 1 / span 2; position: sticky; top: calc(56px + var(--s-5)); }
+  .pv__side, .pv__thumbs { grid-column: 2; padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
+  .pv__thumbs { grid-row: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); overflow: visible; margin-top: var(--s-5); padding-top: var(--s-5); padding-right: 4px; padding-bottom: 4px; border-top: 1px solid var(--c-line); }
+  .pv__thumbs::before { content: "쪽 목록"; grid-column: 1 / -1; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); letter-spacing: .04em; }
+  .pv__thumb { width: auto; scroll-margin: calc(56px + var(--s-4)) 0 var(--s-4); }
+  .pv__note { font-size: var(--fs-lg); }
+}
+/* 화면이 낮으면 장표가 다 안 보이니 고정하지 않는다 */
+@media (min-width: 1025px) and (max-height: 719px) { .pv__stage { position: static; } }
 @media (max-width: 800px) {
   .pv { grid-template-columns: minmax(0, 1fr); }
   .pv__side { padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--c-line); }
@@ -134,7 +146,7 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .area.is-on b { color: var(--c-signal); }
 .area.is-empty { color: var(--c-text-3); }
 .posts-sec__list .posts > .post-row:first-child, .posts-sec__list .empty { border-top: 0; }
-.posts-sec__list .post-row a { padding-top: var(--s-4); }
+.posts-sec__list .posts > .post-row:first-child a { padding-top: var(--s-4); }
 .meta__main { color: var(--c-signal); }
 @media (max-width: 800px) {
   .posts-sec__body, .posts-sec__body.has-side { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
@@ -149,10 +161,12 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .search:focus { border-color: var(--c-signal); outline: none; }
 .posts { list-style: none; margin: 0; padding: 0; }
 .post-row { border-top: 1px solid var(--c-line); }
-.post-row a { display: block; padding: var(--s-5) 0; text-decoration: none; }
+.post-row a { display: block; padding: var(--s-6) 0; text-decoration: none; }
 .post-row a:hover .post-row__title { color: var(--c-signal); }
-.post-row__title { margin: 0 0 var(--s-2); font-size: var(--fs-xl); line-height: var(--lh-tight); }
-.post-row__excerpt { margin: 0 0 var(--s-2); color: var(--c-text-2); }
+/* 제목·요약은 2줄까지. 잘린 내용은 글을 열면 다 보인다 */
+.post-row__title, .post-row__excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.post-row__title { margin: 0 0 var(--s-3); font-size: var(--fs-lg); line-height: var(--lh-tight); }
+.post-row__excerpt { margin: 0 0 var(--s-3); font-size: var(--fs-sm); color: var(--c-text-2); }
 .meta { margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .meta span + span::before { content: "|"; margin: 0 var(--s-2); color: var(--c-line-strong); }
 .empty { padding: var(--s-6) 0; border-top: 1px solid var(--c-line); color: var(--c-text-3); }
@@ -178,6 +192,8 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
   .bar__inner { gap: var(--s-3); }
   .bar__nav { gap: var(--s-3); font-size: var(--fs-xs); }
   .hero__title, .article__title { font-size: var(--fs-2xl); }
+  .sec, .deck { margin-top: var(--s-7); padding-top: var(--s-7); }
+  .sec-title { margin-bottom: var(--s-5); }
 }
 
 /* 첫 화면 두 칸: 소개 | 핵심 수치 */
@@ -208,7 +224,7 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .flow__note a { color: var(--c-signal); }
 
 /* 대표 프로젝트: 첫 칸 넓게(머리 | 본문 2열), 나머지 두 칸 나란히. 상자 대신 윗선 + 면 색 */
-.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7) var(--s-6); }
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8) var(--s-7); }
 .proj { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding-top: var(--s-4); border-top: 2px solid var(--c-line-strong); }
 .proj--lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s-7); padding: var(--s-6); border: 1px solid var(--c-line); border-top: 2px solid var(--c-signal); border-radius: var(--r-md); background: var(--c-surface); }
 .proj p { margin: 0; }
@@ -239,7 +255,7 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .proj__links a:hover { color: var(--c-signal); }
 .proj__posts { font: inherit; font-weight: var(--fw-bold); color: var(--c-signal); background: none; border: 0; padding: 0; cursor: pointer; }
 .proj__posts:hover { text-decoration: underline; }
-.sub-title { margin: var(--s-7) 0 var(--s-3); font-size: var(--fs-md); }
+.sub-title { margin: var(--s-8) 0 var(--s-4); font-size: var(--fs-md); }
 .others { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
 .others__row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
 .others__period { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
@@ -248,15 +264,18 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .others__res { flex-basis: 100%; font-size: var(--fs-xs); color: var(--c-text-3); }
 
 /* 기술 스택: 다섯 묶음 × 행. 행 = 기술 · 쓴 프로젝트 · 관련 글 수, 누르면 아래 기술 글을 거른다 */
-.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--s-6); }
-.stack__name { margin: 0 0 var(--s-2); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .06em; color: var(--c-text-3); }
+.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--s-7) var(--s-6); }
+.stack__name { margin: 0 0 var(--s-3); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .06em; color: var(--c-text-3); }
 .stack__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line-strong); }
-.stack__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); width: 100%; padding: var(--s-2) 0; font: inherit; text-align: left; color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer; transition: color var(--dur-fast); }
+.stack__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-1); width: 100%; padding: var(--s-3) 0; font: inherit; text-align: left; color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer; transition: color var(--dur-fast); }
 .stack__item:hover:not(:disabled) .stack__tech { color: var(--c-signal); }
 .stack__item:disabled { cursor: default; }
-.stack__tech { font-weight: var(--fw-medium); }
+.stack__tech { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
 .stack__use { grid-row: 2; font-size: var(--fs-xs); color: var(--c-text-3); }
-.stack__n { grid-row: 1 / 3; grid-column: 2; align-self: center; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+.stack__item:disabled .stack__tech { color: var(--c-text-2); }
+/* 기술을 눌러 아래 글을 거른 상태: 초록 왼쪽 선 + 초록 이름 */
+.stack__item.is-on { padding-left: var(--s-3); border-left: 2px solid var(--c-signal); }
+.stack__item.is-on .stack__tech { color: var(--c-signal); }
 
 /* GitHub 활동은 보조 근거: 제목을 한 단계 작게 */
 .sec--minor .sec-title { font-size: var(--fs-lg); }
@@ -271,3 +290,5 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
   .others__row { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
   .flow { order: 2; }
 }
+/* 좁은 화면: 기술 스택을 두 칸으로 (위의 기본 .stack 규칙보다 뒤에 둔다) */
+@media (max-width: 640px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); } }
