@@ -28,7 +28,10 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   // 위쪽 프로젝트 카드·기술 스택에서 거르기: only = 행을 받아 참/거짓, 탭·역량·검색과 함께 걸린다
   var only = null, onlyBox = sec.querySelector('.only');
-  function setOnly(fn, label) {
+  var srcs = [].slice.call(document.querySelectorAll('[data-only-project], [data-only-posts]'));
+  function setOnly(fn, label, src) {
+    // 누른 기술·프로젝트 버튼에 켜짐 표시. 해제하면 모두 끈다
+    srcs.forEach(function (b) { var on = !!fn && b === src; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
     only = fn; onlyBox.hidden = !fn; onlyBox.querySelector('.only__label').textContent = label || '';
     role = ''; comp = ''; search.value = '';
     tabs.forEach(function (x, i) { x.classList.toggle('is-on', i === 0); x.setAttribute('aria-selected', i === 0); });
@@ -36,10 +39,10 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
     if (fn) sec.scrollIntoView({ block: 'start' });
   }
   [].forEach.call(document.querySelectorAll('[data-only-project]'), function (b) {
-    b.addEventListener('click', function () { var k = b.dataset.onlyProject; setOnly(function (r) { return r.dataset.project === k; }, k + ' 기술 글'); });
+    b.addEventListener('click', function () { var k = b.dataset.onlyProject; setOnly(function (r) { return r.dataset.project === k; }, k + ' 기술 글', b); });
   });
   [].forEach.call(document.querySelectorAll('[data-only-posts]'), function (b) {
-    b.addEventListener('click', function () { var l = b.dataset.onlyPosts; setOnly(function (r) { return l.indexOf('|' + r.querySelector('a').getAttribute('href') + '|') !== -1; }, b.dataset.onlyLabel + ' 관련 글'); });
+    b.addEventListener('click', function () { var l = b.dataset.onlyPosts; setOnly(function (r) { return l.indexOf('|' + r.querySelector('a').getAttribute('href') + '|') !== -1; }, b.dataset.onlyLabel + ' 관련 글', b); });
   });
   onlyBox.querySelector('.only__clear').addEventListener('click', function () { setOnly(null); });
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
@@ -146,8 +149,14 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
     // 고른 쪽 그림이 목록 밖이면 목록만 옆으로 넘겨 가운데로 (페이지는 움직이지 않는다)
     var on = thumbs.children[k];
     // 목록이 position: relative라 offsetLeft는 목록 안 위치. 연달아 넘겨도 목표가 절대값이라 어긋나지 않는다
-    if (on && (on.offsetLeft < thumbs.scrollLeft || on.offsetLeft + on.offsetWidth > thumbs.scrollLeft + thumbs.clientWidth)) {
-      thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: smooth });
+    if (on && thumbs.scrollWidth > thumbs.clientWidth) {
+      if (on.offsetLeft < thumbs.scrollLeft || on.offsetLeft + on.offsetWidth > thumbs.scrollLeft + thumbs.clientWidth) {
+        thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: smooth });
+      }
+    } else if (on && !zoom.open && pv.contains(document.activeElement)) {
+      // 넓은 화면: 쪽 목록이 오른쪽 세로 칸. 장표를 조작하는 중에만, 고른 쪽이 화면 밖이면 페이지를 그만큼만 움직인다(장표는 sticky라 그대로)
+      var r = on.getBoundingClientRect();
+      if (r.top < 56 || r.bottom > innerHeight) on.scrollIntoView({ block: 'nearest' });
     }
     main.classList.add('is-fading');
     Promise.all([render(k), new Promise(function (r) { setTimeout(r, 120); })]).then(function (r) {
