@@ -65,7 +65,7 @@ layout: default
           <dl class="proj__results">{% for r in p.results %}<div><dt>{{ r.value }}</dt><dd>{{ r.label }}</dd></div>{% endfor %}</dl>
         </div>
         <div class="proj__block">
-          <p class="proj__label">## 문제</p>
+          <p class="proj__label">## 핵심 문제</p>
           <p class="proj__problem">{{ p.problem }}</p>
         </div>
         <div class="proj__block">
@@ -105,7 +105,7 @@ layout: default
       {%- for t in g.items %}
       {%- assign hits = "" %}{% assign n = 0 %}
       {%- for post in site.posts %}{% if post.content contains t.q %}{% capture hits %}{{ hits }}|{{ post.url | relative_url }}{% endcapture %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
-        <li><button class="stack__item" type="button" data-only-posts="{{ hits }}|" data-only-label="{{ t.name }}"{% if n == 0 %} disabled{% endif %}><span class="stack__tech">{{ t.name }}</span><span class="stack__use">{{ t.projects | join: " · " }}</span><span class="stack__n">{{ n }}편</span></button></li>
+        <li><button class="stack__item" type="button" data-only-posts="{{ hits }}|" data-only-label="{{ t.name }}"{% if n == 0 %} disabled{% endif %}><span class="stack__tech">{{ t.name }}</span><span class="stack__use">{{ t.projects | join: " · " }}</span></button></li>
       {%- endfor %}
       </ul>
     </div>
