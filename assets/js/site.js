@@ -19,32 +19,25 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
 // 기술 글: 직군 탭. "전체"면 사이드바 없이 글만, 직군을 고르면 그 직군의 세부 역량 목록이 왼쪽에 나온다.
 // 글은 data-roles "|직군|", data-comps "|직군/역량|". 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
 (function () {
-  var sec = document.getElementById('posts');
+  var sec = document.querySelector('.posts-sec');   // 전체 글 페이지(/posts/)에만 있다
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
   var rows = all('.post-row'), tabs = all('.tab'), navs = all('.areas');
   var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
   var role = '', comp = '', page = 0, PER = 3;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
-  // 위쪽 프로젝트 카드·기술 스택에서 거르기: only = 행을 받아 참/거짓, 탭·역량·검색과 함께 걸린다
+  // 홈 프로젝트 카드의 "기술 글 N편"은 /posts/?project=키 로 온다: only = 행을 받아 참/거짓, 탭·역량·검색과 함께 걸린다
   var only = null, onlyBox = sec.querySelector('.only');
-  var srcs = [].slice.call(document.querySelectorAll('[data-only-project], [data-only-posts]'));
-  function setOnly(fn, label, src) {
-    // 누른 기술·프로젝트 버튼에 켜짐 표시. 해제하면 모두 끈다
-    srcs.forEach(function (b) { var on = !!fn && b === src; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+  function setOnly(fn, label) {
     only = fn; onlyBox.hidden = !fn; onlyBox.querySelector('.only__label').textContent = label || '';
     role = ''; comp = ''; search.value = '';
     tabs.forEach(function (x, i) { x.classList.toggle('is-on', i === 0); x.setAttribute('aria-selected', i === 0); });
     page = 0; apply();
-    if (fn) sec.scrollIntoView({ block: 'start' });
   }
-  [].forEach.call(document.querySelectorAll('[data-only-project]'), function (b) {
-    b.addEventListener('click', function () { var k = b.dataset.onlyProject; setOnly(function (r) { return r.dataset.project === k; }, k + ' 기술 글', b); });
+  onlyBox.querySelector('.only__clear').addEventListener('click', function () {
+    setOnly(null);
+    history.replaceState(null, '', location.pathname);   // 주소의 ?project= 도 지운다
   });
-  [].forEach.call(document.querySelectorAll('[data-only-posts]'), function (b) {
-    b.addEventListener('click', function () { var l = b.dataset.onlyPosts; setOnly(function (r) { return l.indexOf('|' + r.querySelector('a').getAttribute('href') + '|') !== -1; }, b.dataset.onlyLabel + ' 관련 글', b); });
-  });
-  onlyBox.querySelector('.only__clear').addEventListener('click', function () { setOnly(null); });
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase(), shown = 0;
@@ -92,7 +85,8 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   });
   all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; reset(); }); });
   search.addEventListener('input', reset);
-  apply();
+  var proj = new URLSearchParams(location.search).get('project');
+  if (proj) setOnly(function (r) { return r.dataset.project === proj; }, proj + ' 기술 글'); else apply();
 })();
 
 // 포트폴리오 장표: 발표자 모드. PDF.js로 쪽을 canvas에 그린다. 확대·전체 화면은 크게 보기 창(dialog), 다운로드는 그냥 링크
@@ -107,7 +101,10 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   var allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
   var view = $('.pv__zoomview'), zv = $('.pv__zv'), SCALES = [1, 1.5, 2, 3], zi = 0;
   var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  var pdf, pages = [], notes = [], i = 0, n = 0, width = 0, visible = false;
+  var pdf, pages = [], notes = [], i = 0, n = 0, width = 0, ready = false;
+  // 홈에는 첫 쪽 미리보기만. "전체 보기"를 누르면 뷰어가 든 창(dlg)이 열리고, 그때 처음으로 쪽 목록을 만든다
+  var dlg = pv.closest('.deck__dlg'), shot = document.querySelector('.deck__shot canvas'), msg = document.querySelector('.deck__msg');
+  var openers = [].slice.call(document.querySelectorAll('[data-open-deck]'));
   pv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // k쪽을 너비 w로 dst canvas에 그린다
@@ -215,47 +212,60 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   });
   // ←→: 장표가 화면에 보일 때, 입력창에 쓰는 중이 아닐 때
   document.addEventListener('keydown', function (e) {
-    if ((!visible && !zoom.open) || !n || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (!dlg.open || !n || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     var k = { ArrowRight: i + 1, ArrowLeft: i - 1, PageDown: i + 1, PageUp: i - 1, Home: 0, End: n - 1 }[e.key];
     if (k !== undefined && (zoom.open || /^Arrow/.test(e.key) || pv.contains(document.activeElement))) { show(k); e.preventDefault(); }
     if (zoom.open && (e.key === '+' || e.key === '=')) { setZoom(1); e.preventDefault(); }
     if (zoom.open && e.key === '-') { setZoom(-1); e.preventDefault(); }
   });
 
+  function openDeck() {
+    if (!n) return;
+    dlg.showModal();
+    if (ready) return;
+    ready = true;
+    width = main.parentNode.clientWidth * (window.devicePixelRatio || 1);
+    for (var k = 0; k < n; k++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pv__thumb'; b.dataset.i = k;
+      b.setAttribute('aria-label', (k + 1) + '쪽');
+      b.appendChild(document.createElement('canvas'));
+      thumbs.appendChild(b);
+    }
+    show(0);
+    // 쪽 목록 그림은 뒤에서 차례로 채운다
+    (async function () { for (var j = 0; j < n; j++) await draw(j, 240, thumbs.children[j].firstChild); })();
+  }
+  openers.forEach(function (b) { b.addEventListener('click', openDeck); });
+  dlg.querySelector('.deck__close').addEventListener('click', function () { dlg.close(); });
+
   var started = false;
   new IntersectionObserver(function (es) {
-    visible = es[0].isIntersecting;
-    if (!visible || started) return;
+    if (!es[0].isIntersecting || started) return;
     started = true;
     import(CDN + 'build/pdf.min.mjs').then(function (pdfjs) {
       pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
       return pdfjs.getDocument({ url: pv.dataset.pdf, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
-    }).then(async function (doc) {
-      pdf = doc; n = doc.numPages;
-      width = main.parentNode.clientWidth * (window.devicePixelRatio || 1);
-      allOf('.pv__total').forEach(function (t) { t.textContent = n; });
-      $('.pv__msg').remove();
-      allOf('.pv__tools [data-open]').forEach(function (b) { b.disabled = false; });
-      for (var k = 0; k < n; k++) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'pv__thumb'; b.dataset.i = k;
-        b.setAttribute('aria-label', (k + 1) + '쪽');
-        b.appendChild(document.createElement('canvas'));
-        thumbs.appendChild(b);
-      }
-      show(0);
-      // 쪽 목록 그림은 뒤에서 차례로 채운다
-      for (k = 0; k < n; k++) await draw(k, 240, thumbs.children[k].firstChild);
+    }).then(function (doc) {
+      pdf = doc;
+      return draw(0, shot.parentNode.clientWidth * (window.devicePixelRatio || 1), shot).then(function () {
+        n = doc.numPages;
+        allOf('.pv__total').forEach(function (t) { t.textContent = n; });
+        document.querySelector('.deck__n').textContent = '전체 ' + n + '쪽.';
+        msg.remove();
+        allOf('.pv__tools [data-open]').forEach(function (b) { b.disabled = false; });
+        openers.forEach(function (b) { b.disabled = false; });
+      });
     }).catch(fail);
     // 파일이 없을 때 PDF.js가 실패를 늦게(10초 넘게) 알리는 경우가 있어, 20초 안에 못 열면 먼저 안내한다. 늦게라도 열리면 안내는 지워진다
     setTimeout(function () { if (!n) fail(); }, 20000);
-  }, { rootMargin: '400px' }).observe(pv);
+  }, { rootMargin: '400px' }).observe(document.querySelector('.deck__frame'));
 
   // 실패 안내: 불러오는 중 문구를 바꾸고, 같은 파일을 직접 받을 수 있게 링크를 둔다
   function fail() {
-      if (n || $('.pv__msg--error')) return;
-      var m = $('.pv__msg') || $('.laptop__screen').appendChild(document.createElement('p'));
-      m.className = 'pv__msg pv__msg--error';
+      if (n || !msg.isConnected || msg.classList.contains('pv__msg--error')) return;
+      var m = msg;
+      m.className = 'deck__msg pv__msg--error';
       m.setAttribute('role', 'alert');
       m.innerHTML = '<span>장표를 불러오지 못했어요.<br>새로고침하거나 PDF를 내려받아 보세요.</span>';
       var a = document.createElement('a');
