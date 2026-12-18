@@ -92,7 +92,7 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   apply();
 })();
 
-// 포트폴리오 장표: 발표자 모드. PDF.js로 쪽을 canvas에 그린다 (브라우저 PDF 툴바·다운로드 버튼 없음)
+// 포트폴리오 장표: 발표자 모드. PDF.js로 쪽을 canvas에 그린다. 확대·전체 화면은 크게 보기 창(dialog), 다운로드는 그냥 링크
 // ponytail: 쪽 그림은 처음 무대 너비로 한 번만 그리고, 창 크기를 바꾸면 CSS로만 늘이고 줄인다
 (function () {
   var pv = document.querySelector('.pv[data-pdf]');
@@ -102,6 +102,8 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   var main = $('.pv__main'), next = $('.pv__next'), nextCv = next.querySelector('canvas'), note = $('.pv__note'),
       thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomCv = $('.pv__zoomcv');
   var allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
+  var view = $('.pv__zoomview'), zv = $('.pv__zv'), SCALES = [1, 1.5, 2, 3], zi = 0;
+  var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   var pdf, pages = [], notes = [], i = 0, n = 0, width = 0, visible = false;
   pv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -141,8 +143,12 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
     if (zoom.open) drawZoom(k);
     next.hidden = k === n - 1;
     [].forEach.call(thumbs.children, function (t, j) { t.classList.toggle('is-on', j === k); if (j === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    // 고른 쪽 그림이 목록 밖이면 목록만 옆으로 넘겨 가운데로 (페이지는 움직이지 않는다)
     var on = thumbs.children[k];
-    if (on) thumbs.scrollTo({ left: on.offsetLeft - thumbs.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' });
+    // 목록이 position: relative라 offsetLeft는 목록 안 위치. 연달아 넘겨도 목표가 절대값이라 어긋나지 않는다
+    if (on && (on.offsetLeft < thumbs.scrollLeft || on.offsetLeft + on.offsetWidth > thumbs.scrollLeft + thumbs.clientWidth)) {
+      thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: smooth });
+    }
     main.classList.add('is-fading');
     Promise.all([render(k), new Promise(function (r) { setTimeout(r, 120); })]).then(function (r) {
       if (i !== k) return;
@@ -154,17 +160,43 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   }
 
   // 큰 그림 누르면 크게 보기: 화면 너비에 맞춰 새로 그린다 (Esc·닫기·바깥 누르면 닫힘)
+  // 확대: 100% = 창에 맞춤, 그 위는 창 너비의 배수로 새로 그리고 창 안에서 스크롤로 옮겨 본다
   function drawZoom(k) {
-    var w = Math.min(zoom.clientWidth || window.innerWidth, 2000) * (window.devicePixelRatio || 1);
+    var s = SCALES[zi], vw = view.clientWidth || window.innerWidth;
+    var w = Math.min(vw * s, 4000) * (window.devicePixelRatio || 1);
+    zv.textContent = Math.round(s * 100) + '%';
+    allOf('[data-z="-1"]').forEach(function (b) { b.disabled = zi === 0; });
+    allOf('[data-z="1"]').forEach(function (b) { b.disabled = zi === SCALES.length - 1; });
+    view.classList.toggle('is-zoomed', s > 1);
+    zoomCv.style.width = s > 1 ? vw * s + 'px' : '';
     draw(k, w, document.createElement('canvas')).then(function (c) { if (i === k && zoom.open) paint(zoomCv, c); });
   }
-  $('.pv__zoomin').addEventListener('click', function () {
+  function openZoom(full) {
     if (!n) return;
-    zoom.showModal();
+    if (!zoom.open) { zi = 0; zoom.showModal(); }
+    // dialog 자체는 전체 화면이 될 수 없어서(명세) 안쪽 상자를 전체 화면으로 올린다. 막히면 크게 보기 창으로 남는다
+    var box = $('.pv__zoombox');
+    if (full && box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(function () {});
     drawZoom(i);
+  }
+  function setZoom(d) { zi = Math.max(0, Math.min(SCALES.length - 1, zi + d)); drawZoom(i); }
+  $('.pv__zoomin').addEventListener('click', function () { openZoom(false); });
+  allOf('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.open === 'full' && document.fullscreenElement) { document.exitFullscreen(); return; }
+      openZoom(b.dataset.open === 'full');
+    });
   });
+  allOf('[data-z]').forEach(function (b) { b.addEventListener('click', function () { setZoom(Number(b.dataset.z)); }); });
   $('.pv__close').addEventListener('click', function () { zoom.close(); });
-  zoom.addEventListener('click', function (e) { if (e.target === zoom || e.target === zoomCv) zoom.close(); });
+  zoom.addEventListener('close', function () { if (document.fullscreenElement) document.exitFullscreen(); });
+  zoom.addEventListener('click', function (e) { if (e.target === zoom) zoom.close(); });
+  // 전체 화면에 들어가고 나오면 창 크기가 바뀌므로 다시 그린다. 버튼 글자도 바꾼다
+  document.addEventListener('fullscreenchange', function () {
+    var f = !!document.fullscreenElement;
+    allOf('.pv__zoombar [data-open="full"]').forEach(function (b) { b.textContent = f ? '전체 화면 끝' : '전체 화면'; });
+    if (zoom.open) drawZoom(i);
+  });
 
   pv.addEventListener('click', function (e) {
     var b = e.target.closest('[data-step]');
@@ -175,8 +207,10 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   // ←→: 장표가 화면에 보일 때, 입력창에 쓰는 중이 아닐 때
   document.addEventListener('keydown', function (e) {
     if ((!visible && !zoom.open) || !n || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if (e.key === 'ArrowRight') { show(i + 1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { show(i - 1); e.preventDefault(); }
+    var k = { ArrowRight: i + 1, ArrowLeft: i - 1, PageDown: i + 1, PageUp: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (k !== undefined && (zoom.open || /^Arrow/.test(e.key) || pv.contains(document.activeElement))) { show(k); e.preventDefault(); }
+    if (zoom.open && (e.key === '+' || e.key === '=')) { setZoom(1); e.preventDefault(); }
+    if (zoom.open && e.key === '-') { setZoom(-1); e.preventDefault(); }
   });
 
   var started = false;
@@ -192,6 +226,7 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
       width = main.parentNode.clientWidth * (window.devicePixelRatio || 1);
       allOf('.pv__total').forEach(function (t) { t.textContent = n; });
       $('.pv__msg').remove();
+      allOf('.pv__tools [data-open]').forEach(function (b) { b.disabled = false; });
       for (var k = 0; k < n; k++) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'pv__thumb'; b.dataset.i = k;
@@ -202,8 +237,20 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
       show(0);
       // 쪽 목록 그림은 뒤에서 차례로 채운다
       for (k = 0; k < n; k++) await draw(k, 240, thumbs.children[k].firstChild);
-    }).catch(function () {
-      $('.laptop__screen').insertAdjacentHTML('beforeend', '<p class="pv__msg">장표를 불러오지 못했어요. 새로고침해 주세요.</p>');
-    });
+    }).catch(fail);
+    // 파일이 없을 때 PDF.js가 실패를 늦게(10초 넘게) 알리는 경우가 있어, 20초 안에 못 열면 먼저 안내한다. 늦게라도 열리면 안내는 지워진다
+    setTimeout(function () { if (!n) fail(); }, 20000);
   }, { rootMargin: '400px' }).observe(pv);
+
+  // 실패 안내: 불러오는 중 문구를 바꾸고, 같은 파일을 직접 받을 수 있게 링크를 둔다
+  function fail() {
+      if (n || $('.pv__msg--error')) return;
+      var m = $('.pv__msg') || $('.laptop__screen').appendChild(document.createElement('p'));
+      m.className = 'pv__msg pv__msg--error';
+      m.setAttribute('role', 'alert');
+      m.innerHTML = '<span>장표를 불러오지 못했어요.<br>새로고침하거나 PDF를 내려받아 보세요.</span>';
+      var a = document.createElement('a');
+      a.href = pv.dataset.pdf; a.download = '김예린_포트폴리오.pdf'; a.textContent = 'PDF 다운로드';
+      m.appendChild(a);
+  }
 })();
