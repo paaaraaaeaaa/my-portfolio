@@ -26,10 +26,26 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
   var role = '', comp = '', page = 0, PER = 3;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
+  // 위쪽 프로젝트 카드·기술 스택에서 거르기: only = 행을 받아 참/거짓, 탭·역량·검색과 함께 걸린다
+  var only = null, onlyBox = sec.querySelector('.only');
+  function setOnly(fn, label) {
+    only = fn; onlyBox.hidden = !fn; onlyBox.querySelector('.only__label').textContent = label || '';
+    role = ''; comp = ''; search.value = '';
+    tabs.forEach(function (x, i) { x.classList.toggle('is-on', i === 0); x.setAttribute('aria-selected', i === 0); });
+    page = 0; apply();
+    if (fn) sec.scrollIntoView({ block: 'start' });
+  }
+  [].forEach.call(document.querySelectorAll('[data-only-project]'), function (b) {
+    b.addEventListener('click', function () { var k = b.dataset.onlyProject; setOnly(function (r) { return r.dataset.project === k; }, k + ' 기술 글'); });
+  });
+  [].forEach.call(document.querySelectorAll('[data-only-posts]'), function (b) {
+    b.addEventListener('click', function () { var l = b.dataset.onlyPosts; setOnly(function (r) { return l.indexOf('|' + r.querySelector('a').getAttribute('href') + '|') !== -1; }, b.dataset.onlyLabel + ' 관련 글'); });
+  });
+  onlyBox.querySelector('.only__clear').addEventListener('click', function () { setOnly(null); });
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase(), shown = 0;
-    var pool = rows.filter(function (r) { return (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
+    var pool = rows.filter(function (r) { return (!only || only(r)) && (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
     navs.forEach(function (nav) {
       nav.hidden = nav.dataset.for !== role;
       if (nav.hidden) return;
