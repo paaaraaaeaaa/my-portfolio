@@ -1,0 +1,52 @@
+---
+layout: default
+title: 기술 글
+permalink: /posts/
+---
+{%- comment -%}
+  기술 글: 직군 탭. "전체"는 글 목록만, 직군을 고르면 왼쪽에 그 직군의 세부 역량(_data/competencies.yml 순서)이 나온다.
+  글 Front Matter roles: [{name, main, items}] → data-roles "|직군|", data-comps "|직군/역량|". 거르기는 site.js
+{%- endcomment %}
+<section class="wrap posts-sec archive" id="archive">
+  <p class="article__back"><a href="{{ '/' | relative_url }}">← 홈</a></p>
+  <div class="posts-sec__head">
+    <h1 class="sec-title">기술 글 <span class="archive__n">{{ site.posts.size }}편</span></h1>
+    <input class="search" type="search" placeholder="제목 검색" aria-label="기술 글 제목 검색">
+  </div>
+  <p class="only" hidden><span class="only__label"></span> <button class="only__clear" type="button">필터 해제 ×</button></p>
+  <div class="tabs" role="tablist" aria-label="직군">
+    <button class="tab is-on" type="button" role="tab" aria-selected="true" data-role="">전체</button>
+    {%- for g in site.data.competencies %}<button class="tab" type="button" role="tab" aria-selected="false" data-role="{{ g.name }}">{{ g.name | remove: ' 역량' }}</button>{% endfor %}
+  </div>
+  <div class="posts-sec__body">
+    {%- for g in site.data.competencies %}
+    <nav class="areas" aria-label="{{ g.name }} 세부 역량" data-for="{{ g.name }}" hidden>
+      <button class="area is-on" type="button" data-comp=""><span>{{ g.name | remove: ' 역량' }} 전체</span><b>0</b></button>
+      {%- for c in g.items %}<button class="area" type="button" data-comp="{{ c }}"><span>{{ c }}</span><b>0</b></button>{% endfor %}
+    </nav>
+    {%- endfor %}
+    <div class="posts-sec__list">
+      {%- if site.posts.size > 0 %}
+      <ul class="posts">
+        {%- for post in site.posts %}
+        {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture %}
+        {%- capture comps %}{% for r in post.roles %}|{{ r.name }}/{{ r.main }}{% for c in r.items %}|{{ r.name }}/{{ c }}{% endfor %}{% endfor %}|{% endcapture -%}
+        <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}" data-project="{{ post.project }}">
+          <a href="{{ post.url | relative_url }}">
+            <h3 class="post-row__title">{{ post.title }}</h3>
+            {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
+            <p class="meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.project %}<span>{{ post.project }}</span>{% endif %}{% assign r0 = post.roles | first %}{% if r0 %}<span class="meta__main">{{ r0.name | remove: ' 역량' }} · {{ r0.main }}</span>{% endif %}</p>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>{% if site.posts.size > 0 %}이 역량에 해당하는 글이 아직 없어요.{% else %}아직 올라온 글이 없어요. 첫 글을 준비하고 있어요.{% endif %}</p>
+      <nav class="pager" aria-label="기술 글 쪽 넘김" hidden>
+        <button class="pv__btn pager__btn" type="button" data-step="-1" aria-label="이전 쪽">◀</button>
+        <span class="pager__num"><b class="pager__cur">1</b> / <span class="pager__total">1</span></span>
+        <button class="pv__btn pager__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
+      </nav>
+    </div>
+  </div>
+</section>
