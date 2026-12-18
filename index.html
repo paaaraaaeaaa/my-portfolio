@@ -1,27 +1,116 @@
 ---
 layout: default
 ---
+{%- assign projs = site.data.projects | where_exp: "p", "p.other != true" -%}
+{%- assign others = site.data.projects | where: "other", true -%}
 <section class="hero">
   <div class="wrap hero__grid">
     <div>
       <p class="hero__cmd"><span class="sig">$</span> whoami <span class="hero__role">신입 백엔드 개발자 · 김예린</span></p>
       <h1 class="hero__title">동시 요청에도 예약과 인증이 틀리지 않게, 테스트로 증명합니다.</h1>
       <p class="hero__desc">웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p>
+      <p class="hero__keys"><span>Java · Spring Boot</span><span>MySQL 행 잠금</span><span>재현 테스트</span><span>k6 측정</span></p>
       <div class="actions">
-        <a class="btn btn--solid" href="#posts">기술 글 보기</a>
-        <a class="btn" href="#deck">포트폴리오 장표</a>
+        <a class="btn btn--solid" href="#projects">프로젝트 보기</a>
+        <a class="btn" href="#posts">기술 글</a>
+        <a class="btn" href="#deck">장표</a>
       </div>
     </div>
-{%- assign icons = 'https://skillicons.dev/icons?perline=8&i=' %}
-    <div class="hero__stack">
-      <p class="hero__cmd"><span class="sig">$</span> ls stack/</p>
-      <dl class="stack">
-        {%- for g in site.data.stack %}
-        <div class="stack__row"><dt>{{ g.name }}</dt><dd><img src="{{ icons }}{{ g.ids | join: ',' }}&theme=dark" data-src-light="{{ icons }}{{ g.ids | join: ',' }}&theme=light" alt="{{ g.ids | join: ', ' }}" height="40"></dd></div>
-        {%- endfor %}
-      </dl>
-    </div>
+    {%- comment -%} 대표 프로젝트(차곡) 예약 등록 흐름. 코드 주석의 잠금 순서와 시험 결과 그대로(06_포트폴리오.md 문제해결 1) {%- endcomment %}
+    <figure class="flow">
+      <figcaption class="hero__cmd"><span class="sig">$</span> cat chagok/reservation-flow</figcaption>
+      <svg class="flow__svg" viewBox="0 0 410 252" role="img" aria-label="차곡 예약 등록 흐름: 같은 차량에 동시에 온 요청 A와 B가 예약 서비스에서 차량, 정비소, 직원 순서로 행 잠금을 거친 뒤 A는 200으로 저장되고 B는 409로 거절된다. MySQL 8, READ_COMMITTED.">
+        <g class="flow__base">
+          <rect x="1" y="14" width="126" height="40" rx="3"/><rect x="1" y="74" width="126" height="40" rx="3"/>
+          <rect x="158" y="1" width="134" height="190" rx="3"/>
+          <rect x="170" y="40" width="110" height="28" rx="2"/><rect x="170" y="92" width="110" height="28" rx="2"/><rect x="170" y="144" width="110" height="28" rx="2"/>
+          <rect x="158" y="212" width="134" height="38" rx="3"/>
+          <path d="M127 34H142V64H158M127 94H142V64M225 68V92M225 120V144M225 191V212"/>
+        </g>
+        <g class="flow__ok"><path d="M292 54H312V40H322"/><rect x="322" y="22" width="86" height="40" rx="3"/></g>
+        <g class="flow__no"><path d="M292 158H312V142H322"/><rect x="322" y="124" width="86" height="40" rx="3"/></g>
+        <g class="flow__txt">
+          <text x="10" y="31">req A</text><text class="flow__sub" x="10" y="46">POST /reservations</text>
+          <text x="10" y="91">req B</text><text class="flow__sub" x="10" y="106">같은 차량, 동시에</text>
+          <text x="168" y="22">ReservationService</text>
+          <text x="178" y="58">1 lock 차량</text><text x="178" y="110">2 lock 정비소</text><text x="178" y="162">3 lock 직원 id↑</text>
+          <text x="168" y="229">MySQL 8</text><text class="flow__sub" x="168" y="243">READ_COMMITTED</text>
+          <text class="flow__oktxt" x="332" y="39">A · 200</text><text class="flow__sub" x="332" y="54">저장</text>
+          <text class="flow__notxt" x="332" y="141">B · 409</text><text class="flow__sub" x="332" y="156">겹침 거절</text>
+        </g>
+      </svg>
+      <p class="flow__note">시나리오 3개 × 8라운드, 매번 1건만 저장 · <a href="#p-1">차곡 보기</a></p>
+    </figure>
   </div>
+</section>
+
+{%- comment -%} 대표 프로젝트: 첫 항목은 넓게, 나머지는 작게. 데이터 _data/projects.yml, 관련 글은 글의 project 값으로 센다 {%- endcomment %}
+<section class="wrap sec" id="projects">
+  <h2 class="sec-title">대표 프로젝트</h2>
+  <div class="projects">
+  {%- for p in projs %}
+  {%- assign rel = site.posts | where: "project", p.key %}
+    <article class="proj{% if forloop.first %} proj--lead{% endif %}" id="p-{{ forloop.index }}">
+      <header class="proj__head">
+        <p class="proj__period">{{ p.period }}</p>
+        <h3 class="proj__name">{{ p.name }}</h3>
+        <p class="proj__tagline">{{ p.tagline }}</p>
+        <p class="proj__role"><b>내 역할</b> {{ p.role }}</p>
+        <p class="proj__team">{{ p.team }}</p>
+      </header>
+      <div class="proj__body">
+        <p class="proj__label">## 문제</p>
+        <p class="proj__problem">{{ p.problem }}</p>
+        <p class="proj__label">## 내가 한 일</p>
+        <ul class="proj__mine">{% for m in p.mine %}<li>{{ m }}</li>{% endfor %}</ul>
+        {%- if p.team_note %}<p class="proj__teamnote">팀원 몫 · {{ p.team_note }}</p>{% endif %}
+        <p class="proj__label">## 결과와 근거</p>
+        <dl class="proj__results">{% for r in p.results %}<div><dt>{{ r.value }}</dt><dd>{{ r.label }}</dd></div>{% endfor %}</dl>
+        <p class="proj__stack">{% for t in p.stack %}<span>{{ t }}</span>{% endfor %}</p>
+        <p class="proj__links">
+          {%- if rel.size > 0 %}<button class="proj__posts" type="button" data-only-project="{{ p.key }}">기술 글 {{ rel.size }}편 →</button>{% endif %}
+          {%- for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }} ↗</a>{% endfor %}
+        </p>
+      </div>
+    </article>
+  {%- endfor %}
+  </div>
+  {%- if others.size > 0 %}
+  <h3 class="sub-title">그 밖의 프로젝트</h3>
+  <ul class="others">
+    {%- for p in others %}{% assign rel = site.posts | where: "project", p.key %}
+    <li class="others__row"><span class="others__period">{{ p.period }}</span><span class="others__main"><b>{{ p.name }}</b> <span>{{ p.tagline }}</span><span class="others__res">{{ p.role }} · {{ p.result }}</span></span>{% if rel.size > 0 %}<button class="proj__posts" type="button" data-only-project="{{ p.key }}">글 {{ rel.size }}편 →</button>{% endif %}</li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</section>
+
+{%- comment -%} 기술 스택: 다섯 묶음, 기술마다 쓴 프로젝트와 관련 글 수. 누르면 아래 기술 글을 그 기술로 거른다(site.js) {%- endcomment %}
+<section class="wrap sec" id="stack">
+  <h2 class="sec-title">기술 스택</h2>
+  <div class="stack">
+  {%- for g in site.data.stack %}
+    <div class="stack__group">
+      <h3 class="stack__name">{{ g.name }}</h3>
+      <ul class="stack__list">
+      {%- for t in g.items %}
+      {%- assign hits = "" %}{% assign n = 0 %}
+      {%- for post in site.posts %}{% if post.content contains t.q %}{% capture hits %}{{ hits }}|{{ post.url | relative_url }}{% endcapture %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
+        <li><button class="stack__item" type="button" data-only-posts="{{ hits }}|" data-only-label="{{ t.name }}"{% if n == 0 %} disabled{% endif %}><span class="stack__tech">{{ t.name }}</span><span class="stack__use">{{ t.projects | join: " · " }}</span><span class="stack__n">{{ n }}편</span></button></li>
+      {%- endfor %}
+      </ul>
+    </div>
+  {%- endfor %}
+  </div>
+</section>
+
+<section class="wrap sec sec--minor" id="github">
+  <h2 class="sec-title">GitHub 활동</h2>
+  <div class="gh">
+    <img class="gh__streak" src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy">
+    <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
+  </div>
+  <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
 </section>
 
 {%- comment -%}
@@ -33,6 +122,7 @@ layout: default
     <h2 class="sec-title">기술 글</h2>
     <input class="search" type="search" placeholder="제목 검색" aria-label="기술 글 제목 검색">
   </div>
+  <p class="only" hidden><span class="only__label"></span> <button class="only__clear" type="button">필터 해제 ×</button></p>
   <div class="tabs" role="tablist" aria-label="직군">
     <button class="tab is-on" type="button" role="tab" aria-selected="true" data-role="">전체</button>
     {%- for g in site.data.competencies %}<button class="tab" type="button" role="tab" aria-selected="false" data-role="{{ g.name }}">{{ g.name | remove: ' 역량' }}</button>{% endfor %}
@@ -50,7 +140,7 @@ layout: default
         {%- for post in site.posts %}
         {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture %}
         {%- capture comps %}{% for r in post.roles %}|{{ r.name }}/{{ r.main }}{% for c in r.items %}|{{ r.name }}/{{ c }}{% endfor %}{% endfor %}|{% endcapture -%}
-        <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}">
+        <li class="post-row" data-roles="{{ roles }}" data-comps="{{ comps }}" data-project="{{ post.project }}">
           <a href="{{ post.url | relative_url }}">
             <h3 class="post-row__title">{{ post.title }}</h3>
             {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 140 }}</p>{% endif %}
@@ -104,14 +194,6 @@ layout: default
   </div>
 </section>
 
-<section class="wrap sec" id="github">
-  <h2 class="sec-title">GitHub 활동</h2>
-  <div class="gh">
-    <img class="gh__streak" src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy">
-    <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
-  </div>
-  <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
-</section>
 
 <section class="wrap sec contact" id="contact">
   <h2 class="sec-title">연락</h2>

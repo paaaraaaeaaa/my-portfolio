@@ -1,7 +1,27 @@
-# 홈 "기술 스택". id는 skillicons.dev 아이콘 이름 (블로그 C:\my-blog\_data\skills.yml 과 같은 id)
-- name: 백엔드
-  ids: [java, spring, nodejs, ts]
-- name: 데이터
-  ids: [mysql, postgres, supabase, py]
-- name: 인프라·도구
-  ids: [git, github, vercel, postman]
+# 홈 "기술 스택". 실제로 쓴 프로젝트가 확인된 기술만 적는다(근거: 포트폴리오 원본 3장, 이 저장소 글).
+# projects: 쓴 프로젝트 / q: 이 글자가 본문에 있는 기술 글을 모아 보여 준다(대소문자 그대로)
+- name: BACKEND
+  items:
+    - { name: "Java", projects: [차곡, MoneyBeetle], q: "Java" }
+    - { name: "Spring Boot", projects: [차곡, MoneyBeetle], q: "Spring" }
+    - { name: "Next.js API", projects: [p:nder], q: "Next.js" }
+- name: FRONTEND
+  items:
+    - { name: "React", projects: [차곡, p:nder], q: "React" }
+    - { name: "TypeScript", projects: [p:nder], q: "TypeScript" }
+    - { name: "Kakao Map API", projects: [p:nder], q: "카카오" }
+- name: DATABASE
+  items:
+    - { name: "MySQL 8", projects: [차곡, MoneyBeetle], q: "MySQL" }
+    - { name: "Flyway", projects: [차곡, MoneyBeetle], q: "Flyway" }
+    - { name: "Supabase (Postgres)", projects: [p:nder], q: "Supabase" }
+- name: INFRASTRUCTURE
+  items:
+    - { name: "Vercel", projects: [p:nder], q: "Vercel" }
+    - { name: "GitHub Actions CI", projects: [차곡], q: "GitHub Actions" }
+- name: TOOLS
+  items:
+    - { name: "JUnit · Mockito", projects: [MoneyBeetle], q: "Mockito" }
+    - { name: "k6", projects: [차곡], q: "k6" }
+    - { name: "Claude Code", projects: [차곡, p:nder], q: "Claude Code" }
+    - { name: "CodeRabbit", projects: [MoneyBeetle], q: "CodeRabbit" }

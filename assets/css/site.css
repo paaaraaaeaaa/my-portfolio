@@ -83,12 +83,6 @@ a { color: inherit; }
 section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .more { display: inline-block; margin-top: var(--s-3); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-signal); text-decoration: none; }
 .more:hover { text-decoration: underline; }
-.stack { margin: 0; }
-.stack { border-top: 1px solid var(--c-line-strong); }
-.stack__row { display: grid; grid-template-columns: 7rem 1fr; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); }
-.stack__row dt { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-2); }
-.stack__row dd { margin: 0; }
-.stack__row img { display: block; height: 40px; width: auto; max-width: 100%; }
 .gh { display: grid; grid-template-columns: 1fr 2fr; align-items: center; }
 .gh img { display: block; width: 100%; height: auto; }
 .gh__streak { padding-right: var(--s-5); border-right: 1px solid var(--c-line); }
@@ -102,7 +96,6 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
   .gh { grid-template-columns: 1fr; }
   .gh__streak { padding: 0 0 var(--s-4); border-right: 0; border-bottom: 1px solid var(--c-line); }
   .gh__chart { padding: var(--s-4) 0 0; }
-  .stack__row { grid-template-columns: 5.5rem 1fr; }
 }
 
 /* 기술 글: 직군 탭 + 왼쪽 역량 목록 + 오른쪽 글 */
@@ -169,8 +162,7 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 }
 
 /* 첫 화면 두 칸: 소개 | 핵심 수치 */
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
-.hero__stack .hero__cmd { margin-bottom: var(--s-2); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
 @media (max-width: 800px) { .hero__grid { grid-template-columns: 1fr; gap: var(--s-6); } }
 
 /* 세부 역량 칩: 직군을 고르면 그 직군 것만 보인다 */
@@ -178,3 +170,82 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .tags span + span { margin-left: var(--s-2); }
 .roles { list-style: none; margin: var(--s-3) 0 0; padding: 0; font-size: var(--fs-sm); color: var(--c-text-2); }
 .roles b { color: var(--c-signal); font-weight: var(--fw-medium); margin-right: var(--s-2); }
+
+/* 첫 화면 오른쪽: 대표 프로젝트 흐름도(선 1px, 성공 = 포인트 색, 거절 = 경고 색) */
+.hero__keys { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: var(--s-4) 0 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
+.hero__keys span::before { content: "# "; color: var(--c-text-3); }
+.flow { margin: 0; min-width: 0; }
+.flow__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.flow__base, .flow__ok, .flow__no { fill: var(--c-bg); stroke-width: 1; }
+.flow__base { stroke: var(--c-line-strong); }
+.flow__base path, .flow__ok path, .flow__no path { fill: none; }
+.flow__ok { stroke: var(--c-signal); }
+.flow__no { stroke: var(--c-warning); stroke-dasharray: 4 3; }
+.flow__txt { font-family: var(--font-ui); font-size: 11px; fill: var(--c-text); }
+.flow__sub { font-size: 9.5px; fill: var(--c-text-3); }
+.flow__oktxt { fill: var(--c-signal); font-weight: var(--fw-bold); }
+.flow__notxt { fill: var(--c-warning); font-weight: var(--fw-bold); }
+.flow__note { margin: var(--s-3) 0 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.flow__note a { color: var(--c-signal); }
+
+/* 대표 프로젝트: 첫 칸 넓게(머리 | 본문 2열), 나머지 두 칸 나란히. 상자 대신 윗선 + 면 색 */
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-7) var(--s-6); }
+.proj { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding-top: var(--s-4); border-top: 2px solid var(--c-line-strong); }
+.proj--lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s-7); padding: var(--s-6); border: 1px solid var(--c-line); border-top: 2px solid var(--c-signal); border-radius: var(--r-md); background: var(--c-surface); }
+.proj p { margin: 0; }
+.proj__head { display: flex; flex-direction: column; gap: var(--s-2); }
+.proj__period, .proj__team { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.proj__name { margin: 0; font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.proj--lead .proj__name { font-size: var(--fs-2xl); }
+.proj__tagline { color: var(--c-text-2); }
+.proj__role { font-size: var(--fs-sm); color: var(--c-text-2); }
+.proj__role b { margin-right: var(--s-2); font-family: var(--font-ui); font-weight: var(--fw-medium); color: var(--c-signal); }
+.proj__body { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.proj__label { margin-top: var(--s-2) !important; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.proj__label:first-child { margin-top: 0 !important; }
+.proj__mine { margin: 0; padding-left: 1.1em; color: var(--c-text-2); }
+.proj__mine li + li { margin-top: var(--s-1); }
+.proj__teamnote { font-size: var(--fs-xs); color: var(--c-text-3); }
+.proj__results { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--s-3) var(--s-5); margin: 0; }
+.proj__results div { padding-left: var(--s-3); border-left: 1px solid var(--c-line-strong); }
+.proj__results dt { font-family: var(--font-ui); font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--c-text); font-variant-numeric: tabular-nums; }
+.proj__results dd { margin: var(--s-1) 0 0; font-size: var(--fs-xs); color: var(--c-text-3); }
+.proj__stack { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2) !important; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
+.proj__stack span + span::before { content: "·"; margin-right: var(--s-3); color: var(--c-line-strong); }
+.proj__links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-2) !important; font-family: var(--font-ui); font-size: var(--fs-xs); }
+.proj__links a { color: var(--c-text-2); text-decoration: none; }
+.proj__links a:hover { color: var(--c-signal); }
+.proj__posts { font: inherit; font-weight: var(--fw-bold); color: var(--c-signal); background: none; border: 0; padding: 0; cursor: pointer; }
+.proj__posts:hover { text-decoration: underline; }
+.sub-title { margin: var(--s-7) 0 var(--s-3); font-size: var(--fs-md); }
+.others { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
+.others__row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
+.others__period { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.others__main { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); color: var(--c-text-2); }
+.others__main b { color: var(--c-text); }
+.others__res { flex-basis: 100%; font-size: var(--fs-xs); color: var(--c-text-3); }
+
+/* 기술 스택: 다섯 묶음 × 행. 행 = 기술 · 쓴 프로젝트 · 관련 글 수, 누르면 아래 기술 글을 거른다 */
+.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--s-6); }
+.stack__name { margin: 0 0 var(--s-2); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .06em; color: var(--c-text-3); }
+.stack__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line-strong); }
+.stack__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); width: 100%; padding: var(--s-2) 0; font: inherit; text-align: left; color: var(--c-text); background: none; border: 0; border-bottom: 1px solid var(--c-line); cursor: pointer; transition: color var(--dur-fast); }
+.stack__item:hover:not(:disabled) .stack__tech { color: var(--c-signal); }
+.stack__item:disabled { cursor: default; }
+.stack__tech { font-weight: var(--fw-medium); }
+.stack__use { grid-row: 2; font-size: var(--fs-xs); color: var(--c-text-3); }
+.stack__n { grid-row: 1 / 3; grid-column: 2; align-self: center; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+
+/* GitHub 활동은 보조 근거: 제목을 한 단계 작게 */
+.sec--minor .sec-title { font-size: var(--fs-lg); }
+.sec--minor .gh { max-width: 860px; }
+/* 기술 글 위 거르기 표시 */
+.only { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-3); margin: 0 0 var(--s-3); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-signal); }
+.only__clear { font: inherit; font-size: var(--fs-xs); color: var(--c-text-2); background: none; border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 2px var(--s-2); cursor: pointer; }
+.only__clear:hover { color: var(--c-signal); border-color: var(--c-signal); }
+@media (max-width: 800px) {
+  .projects, .proj--lead { grid-template-columns: minmax(0, 1fr); }
+  .proj--lead { gap: var(--s-5); padding: var(--s-5); }
+  .others__row { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .flow { order: 2; }
+}

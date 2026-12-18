@@ -1,0 +1,75 @@
+# 홈 "대표 프로젝트". 첫 항목이 넓은 대표 칸, 나머지는 작은 칸, other: true 는 "그 밖의 프로젝트" 한 줄.
+# 사실은 sources.md의 자료(포트폴리오 원본 06_포트폴리오.md, 이 저장소 글, PR)에 있는 것만 쓴다.
+# key 는 글 Front Matter의 project 값과 같아야 "관련 글"이 붙는다.
+# team: 팀 전체 사실 / mine: 내가 직접 한 일 / results: 검증 근거가 있는 결과(어떻게 쟀는지 포함)
+
+- key: "차곡"
+  name: "차곡"
+  tagline: "소규모 정비소 직원용 예약·고객 관리 CRM"
+  period: "2026.11.22 ~ 2026.12.10"
+  team: "5인 팀 (백엔드 3, 프론트엔드 2)"
+  role: "PM · 백엔드 (예약 등록·변경·예약 집계 API)"
+  problem: "같은 차량·같은 담당 직원에게 예약이 동시에 들어오면, 겹침 검사와 저장 사이에 다른 요청이 끼어들어 둘 다 저장될 수 있었습니다."
+  mine:
+    - "예약 등록·변경에 행 잠금(PESSIMISTIC_WRITE) 적용. 차량 → 정비소 → 직원 순서, 직원은 id 오름차순으로 잠가 교착을 막음"
+    - "k6로 캐시 없는 조회 API 7개를 재서 450ms를 넘는 3개를 찾고, 내가 만든 신규·재방문 집계 API에 팀원이 만든 정비소별 캐시를 재사용"
+    - "UTC 환경에서 9시간 어긋나던 예약 시각을 JVM 시간대 고정으로 고치고, UTC 전용 테스트 실행을 따로 둠"
+  results:
+    - { value: "8/8", label: "동시 예약 시험 3개 시나리오 × 8라운드, 매번 200 1건·409 1건" }
+    - { value: "440ms → 5.1ms", label: "집계 API 평균 응답 (k6, 동시 10명 15초, 로컬 PC 1회 측정)" }
+    - { value: "2 → 0", label: "UTC 환경 실패 테스트" }
+  team_note: "3자 교착(#318)과 소요 시간 겹침 확장(#266)은 팀원이 이어서 작업했습니다."
+  stack: [Java 21, Spring Boot 4.1, MySQL 8, Flyway, React 19, k6]
+  links:
+    - { label: "PR #159 행 잠금", url: "https://github.com/OneMonthproJect/chagok-backend/pull/159" }
+    - { label: "PR #291 캐시 재사용", url: "https://github.com/OneMonthproJect/chagok-backend/pull/291" }
+    - { label: "PR #67 시간대", url: "https://github.com/OneMonthproJect/chagok-backend/pull/67" }
+    - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/chagok/" }
+
+- key: "MoneyBeetle"
+  name: "MoneyBeetle"
+  tagline: "사회초년생을 위한 금융 용어·청약·모의투자 학습 서비스"
+  period: "2026.11.06 ~ 2026.11.12 (개발 7일)"
+  team: "4인 팀 (기능별로 백엔드·프론트엔드 겸임)"
+  role: "DBA · 백엔드 (회원 인증, 보상·출석, 관리자 운영 API) · 관리자 화면"
+  problem: "탈퇴 인증 처리 중에 취소가 들어오면, 취소된 요청이 그대로 진행될 수 있었습니다."
+  mine:
+    - "Mockito로 회원 조회 시점에 취소를 끼워 넣어 경쟁 상황을 매번 같게 재현"
+    - "리뷰(CodeRabbit)가 짚은 취소 세대값 비교를 재현 테스트로 확인하고 반영"
+    - "가입 본인인증의 오답 5회 제한이 동시 요청에 뚫리지 않게 비교·횟수 증가·완료를 같은 잠금 안에서 처리"
+  results:
+    - { value: "1 → 0", label: "탈퇴 취소 경쟁 재현 테스트 실패 (PR #284)" }
+    - { value: "20", label: "본인인증 테스트 수" }
+    - { value: "24 / 47", label: "팀 전체 테이블 중 내가 설계한 테이블 (성장·청약·모의투자)" }
+  stack: [Java, Spring Boot 3.5, MySQL, Mockito]
+  links:
+    - { label: "PR #284 취소 세대값", url: "https://github.com/bukkeu/my-home-finish/pull/284" }
+    - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/moneybeetle/" }
+
+- key: "p:nder"
+  name: "p:nder"
+  tagline: "방문지를 넣으면 여행 동선을 짜 주는 서비스"
+  period: "2026.09"
+  team: "팀 프로젝트 (AI 일정 생성 로직은 팀원 담당)"
+  role: "풀스택 (플래너 로직, 인증, 일정 API, AI 도우미 화면 삽입)"
+  problem: "배포 뒤 강사님 보안 진단에서 비밀번호를 15번 연속 틀려도 잠금·지연이 0건이었습니다."
+  mine:
+    - "서버리스에서도 함께 셀 수 있게 rate_limits 테이블로 계정당 15분 10회·IP당 30회 제한"
+    - "구글 로그인을 ID 토큰 내용만 믿던 방식에서 서버 서명·audience 검증으로 변경"
+    - "지도 경로선이 안 그려지는 신고를 원인 다섯 개로 나눠 하나씩 수정"
+  results:
+    - { value: "15분 10회", label: "계정당 로그인 시도 제한, IP당 30회 (진단 때는 제한 없음, PR #14)" }
+    - { value: "192bit", label: "초대 토큰 길이, 14일 만료" }
+  stack: [Next.js, TypeScript, Supabase, Kakao Map API, Vercel]
+  links:
+    - { label: "라이브", url: "https://pinder-one.vercel.app" }
+    - { label: "PR #14 보안 보완", url: "https://github.com/team-hello-pj/pinder/pull/14" }
+    - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/pinder/" }
+
+- key: "오프라인 강화학습 비교 연구"
+  name: "오프라인 강화학습 비교 연구"
+  other: true
+  tagline: "모바일헬스·중환자 데이터에서 오프라인 강화학습(CQL·IQL)과 지도학습을 비교한 단독 연구"
+  period: "2026.09 ~ 진행 중"
+  role: "단독 연구"
+  result: "시드만 바꾼 10회 반복에서 CQL 6회·IQL 4회 기준선 미달"
