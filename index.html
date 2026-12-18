@@ -59,18 +59,27 @@ layout: default
         <p class="proj__team">{{ p.team }}</p>
       </header>
       <div class="proj__body">
-        <p class="proj__label">## 문제</p>
-        <p class="proj__problem">{{ p.problem }}</p>
-        <p class="proj__label">## 내가 한 일</p>
-        <ul class="proj__mine">{% for m in p.mine %}<li>{{ m }}</li>{% endfor %}</ul>
-        {%- if p.team_note %}<p class="proj__teamnote">팀원 몫 · {{ p.team_note }}</p>{% endif %}
-        <p class="proj__label">## 결과와 근거</p>
-        <dl class="proj__results">{% for r in p.results %}<div><dt>{{ r.value }}</dt><dd>{{ r.label }}</dd></div>{% endfor %}</dl>
+        {%- comment -%} 순서: 결과 수치 먼저(가장 크게) → 문제 → 내가 한 일 → 기술·링크. 블록 사이는 1px 선 + 같은 간격 {%- endcomment %}
+        <div class="proj__block">
+          <p class="proj__label">## 결과와 근거</p>
+          <dl class="proj__results">{% for r in p.results %}<div><dt>{{ r.value }}</dt><dd>{{ r.label }}</dd></div>{% endfor %}</dl>
+        </div>
+        <div class="proj__block">
+          <p class="proj__label">## 문제</p>
+          <p class="proj__problem">{{ p.problem }}</p>
+        </div>
+        <div class="proj__block">
+          <p class="proj__label">## 내가 한 일</p>
+          <ul class="proj__mine">{% for m in p.mine %}<li>{{ m }}</li>{% endfor %}</ul>
+          {%- if p.team_note %}<p class="proj__teamnote">팀원 몫 · {{ p.team_note }}</p>{% endif %}
+        </div>
+        <div class="proj__block">
         <p class="proj__stack">{% for t in p.stack %}<span>{{ t }}</span>{% endfor %}</p>
         <p class="proj__links">
           {%- if rel.size > 0 %}<button class="proj__posts" type="button" data-only-project="{{ p.key }}">기술 글 {{ rel.size }}편 →</button>{% endif %}
           {%- for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }} ↗</a>{% endfor %}
         </p>
+        </div>
       </div>
     </article>
   {%- endfor %}
@@ -104,14 +113,6 @@ layout: default
   </div>
 </section>
 
-<section class="wrap sec sec--minor" id="github">
-  <h2 class="sec-title">GitHub 활동</h2>
-  <div class="gh">
-    <img class="gh__streak" src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy">
-    <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
-  </div>
-  <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
-</section>
 
 {%- comment -%}
   기술 글: 직군 탭. "전체"는 글 목록만, 직군을 고르면 왼쪽에 그 직군의 세부 역량(_data/competencies.yml 순서)이 나온다.
@@ -160,10 +161,19 @@ layout: default
   </div>
 </section>
 
+<section class="wrap sec sec--minor" id="github">
+  <h2 class="sec-title">GitHub 활동</h2>
+  <div class="gh">
+    <img class="gh__streak" src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy">
+    <img class="gh__chart" src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy">
+  </div>
+  <a class="more" href="{{ site.github_url }}" target="_blank" rel="noopener">github.com/paaaraaaeaaa ↗</a>
+</section>
+
 <section class="wrap deck" id="deck">
   <h2 class="sec-title">포트폴리오 장표</h2>
   {%- comment -%} 발표자 모드 장표. 브라우저 PDF 뷰어(툴바·다운로드) 대신 PDF.js로 canvas에 그린다. 그리는 코드는 site.js {%- endcomment %}
-  <div class="pv" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표. 왼쪽·오른쪽 화살표로 넘깁니다">
+  <div class="pv" data-pdf="{{ '/assets/portfolio.pdf' | relative_url }}" tabindex="0" role="region" aria-label="김예린 포트폴리오 장표. 왼쪽·오른쪽 화살표로 넘기고, Home·End로 처음·끝 쪽으로 갑니다">
     <div class="pv__stage">
       <div class="laptop">
         <div class="laptop__screen"><button class="pv__zoomin" type="button" aria-label="크게 보기"><canvas class="pv__main" aria-hidden="true"></canvas></button><p class="pv__msg">장표를 불러오는 중…</p></div>
@@ -174,6 +184,11 @@ layout: default
         <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / <span class="pv__total">–</span></span>
         <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
       </div>
+      <div class="pv__tools">
+        <button class="pv__tool" type="button" data-open="zoom" disabled>확대</button>
+        <button class="pv__tool" type="button" data-open="full" disabled>전체 화면</button>
+        <a class="pv__tool" href="{{ '/assets/portfolio.pdf' | relative_url }}" download="김예린_포트폴리오.pdf">PDF 다운로드</a>
+      </div>
     </div>
     <aside class="pv__side">
       <p class="pv__label">다음 쪽</p>
@@ -183,13 +198,15 @@ layout: default
     </aside>
     <div class="pv__thumbs" role="group" aria-label="쪽 목록"></div>
     <dialog class="pv__zoom" aria-label="장표 크게 보기">
-      <canvas class="pv__zoomcv" aria-hidden="true"></canvas>
+      <div class="pv__zoombox"><div class="pv__zoomview"><canvas class="pv__zoomcv" aria-hidden="true"></canvas></div>
       <div class="pv__zoombar">
         <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽">◀</button>
         <span class="pv__count"><b class="pv__cur">1</b> / <span class="pv__total">–</span></span>
         <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽">▶</button>
+        <span class="pv__scale"><button class="pv__btn" type="button" data-z="-1" aria-label="축소">−</button><b class="pv__zv" aria-live="polite">100%</b><button class="pv__btn" type="button" data-z="1" aria-label="확대">+</button></span>
+        <button class="pv__tool" type="button" data-open="full">전체 화면</button>
         <button class="pv__close" type="button" aria-label="닫기">닫기 Esc</button>
-      </div>
+      </div></div>
     </dialog>
   </div>
 </section>
@@ -197,5 +214,7 @@ layout: default
 
 <section class="wrap sec contact" id="contact">
   <h2 class="sec-title">연락</h2>
-  <p class="contact__links"><a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub ↗</a><a href="{{ site.blog_url }}">학습 블로그 ↗</a><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p class="contact__lead">프로젝트나 기술 글에 대해 궁금한 점이 있으면 메일로 연락 주세요.</p>
+  <p class="contact__mail"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+  <p class="contact__links"><a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub ↗</a><a href="{{ site.blog_url }}">학습 블로그 ↗</a></p>
 </section>
