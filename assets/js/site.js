@@ -142,7 +142,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   if (!pv) return;
   var $ = function (s) { return pv.querySelector(s); }, allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
   var main = $('.pv__main'), screenBox = $('.pv__screen'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
-  var toc = allOf('.pv__toc button'), strip = $('.pv__thumbs'), thumbs = allOf('.pv__thumbs button'), n = Number(main.dataset.pages), first = main.getAttribute('src'), i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
+  var chapters = allOf('.pv__ch'), toc = allOf('.pv__ch > button'), subs = allOf('.pv__subs button'), strip = $('.pv__thumbs'), thumbs = allOf('.pv__thumbs button'), n = Number(main.dataset.pages), first = main.getAttribute('src'), i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function src(k) { return first.replace('p01.', 'p' + ('0' + (k + 1)).slice(-2) + '.'); }
@@ -157,7 +157,12 @@ if (self !== top) document.addEventListener('click', function (e) {
     allOf('[data-step="-1"]').forEach(function (b) { b.disabled = k === 0; });
     allOf('[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
     // 목차: 시작 쪽이 지금 쪽보다 크지 않은 마지막 항목
-    mark(toc, toc.filter(function (b) { return b.dataset.page <= k + 1; }).pop());
+    function upto(list) { return list.filter(function (b) { return b.dataset.page <= k + 1; }).pop(); }
+    var now = upto(toc), sub = upto(subs);
+    mark(toc, now);
+    chapters.forEach(function (c) { c.classList.toggle('is-on', c.contains(now)); });
+    mark(subs, sub && now.parentNode.contains(sub) ? sub : null);
+    now.parentNode.style.setProperty('--at', (k + 2 - now.dataset.page) / now.parentNode.dataset.count);
     follow();
     load(k).then(function () {
       if (i !== k) return;

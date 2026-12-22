@@ -92,8 +92,18 @@ home: true
   <div class="pv" tabindex="-1" role="region" aria-label="김예린 포트폴리오. 왼쪽·오른쪽 화살표로 넘깁니다">
     <div class="pv__side">
       <h2>포트폴리오</h2>
-      <p>차곡과 MoneyBeetle에서 문제를 찾고, 고치고, 검증한 기록입니다.</p>
-      <nav class="pv__toc" aria-label="포트폴리오 목차">{% for c in site.data.deck %}<button type="button" data-page="{{ c.page }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ c.name }}</button>{% endfor %}</nav>
+      <nav class="pv__toc" aria-label="포트폴리오 목차">
+        {%- for c in site.data.deck %}{% assign cp = site.data.projects | where: "tone", c.tone | first %}{% assign count = c.last | minus: c.page | plus: 1 %}
+        <div class="pv__ch{% if c.tone %} tone-{{ c.tone }}{% endif %}{% if forloop.first %} is-on{% endif %}" data-count="{{ count }}" style="--at: calc(1 / {{ count }})">
+          <button type="button" data-page="{{ c.page }}"{% if forloop.first %} aria-current="true"{% endif %}>
+            {% if c.tone %}<img src="{{ cp.icon | relative_url }}" alt="" width="36" height="36" draggable="false">{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/></svg>{% endif %}
+            <span><b>{{ c.name }}</b><small>{{ c.desc }}</small></span><small>{{ c.page }}~{{ c.last }}쪽</small>
+          </button>
+          <div class="pv__bar" aria-hidden="true"></div>
+          <ul class="pv__subs">{% for u in c.subs %}<li><button type="button" data-page="{{ u.page }}">{{ u.name }}<span>{{ u.page }}</span></button></li>{% endfor %}</ul>
+        </div>
+        {%- endfor %}
+      </nav>
       <div class="pv__ctl">
         <span class="pv__pager">
           <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
@@ -152,22 +162,41 @@ home: true
     {%- if p.deck %}
     <p class="spec__deck"><button type="button" data-deck="{{ p.deck }}">이 결과의 과정은 포트폴리오 {{ p.deck }}쪽부터 보기</button>{% if p.team_note %}<small>{{ p.team_note }}</small>{% endif %}</p>
     {%- endif %}
+    {%- if p.demo %}
+    <section class="demo" aria-label="직접 실행해 보기">
+      <h3>직접 실행해 보기</h3>
+      <p>{{ p.demo.title }} 어떻게 될까요? 코드가 처리하는 순서를 줄여 옮긴 모형입니다.</p>
+      <div class="demo__box" data-demo="{{ p.tone }}">
+        {% include demo-{{ p.tone }}.html %}
+        <div class="demo__side">
+          <div class="demo__mode" role="group" aria-label="코드 고르기"><button type="button" data-mode="0" aria-pressed="true">고치기 전</button><button type="button" data-mode="1" aria-pressed="false">고친 뒤</button></div>
+          <div class="demo__go"><button type="button" data-go>{{ p.demo.go }}</button>{% if p.demo.all %}<button type="button" data-all>{{ p.demo.all }}</button>{% endif %}</div>
+          <p class="demo__msg" aria-live="polite">버튼을 눌러 보세요.</p>
+          <dl class="demo__score"><div><dt>고치기 전</dt><dd>실행 전</dd></div><div><dt>고친 뒤</dt><dd>실행 전</dd></div></dl>
+        </div>
+      </div>
+    </section>
+    {%- endif %}
     <section class="story" aria-label="더 자세한 이야기">
       <h3>더 자세한 이야기</h3>
       {%- for t in p.stories %}
       <details>
         <summary><b>{{ t.title }}</b><span>{{ t.result }}</span></summary>
         <dl>
-          <div><dt>문제</dt><dd>{{ t.problem }}</dd></div>
-          <div><dt>내 판단</dt><dd>{{ t.choice }}</dd></div>
-          <div><dt>결과</dt><dd>{{ t.outcome }}</dd></div>
+          <div><dt>문제</dt><dd>{{ t.problem | replace: ". ", ".<br>" }}</dd></div>
+          <div><dt>내 판단</dt><dd>{{ t.choice | replace: ". ", ".<br>" }}</dd></div>
+          <div><dt>결과</dt><dd>{{ t.outcome | replace: ". ", ".<br>" }}</dd></div>
         </dl>
         <p class="golinks">{% for k in t.posts %}{% assign k_url = '/posts/' | append: k | append: '/' %}{% assign sp = site.posts | where: "url", k_url | first %}<a href="{{ sp.url | relative_url }}">{{ sp.title }}</a>{% endfor %}{% if t.link %}<a href="{{ t.link.url }}" target="_blank" rel="noopener">{{ t.link.label }}</a>{% endif %}</p>
       </details>
       {%- endfor %}
     </section>
+    <section class="limits" aria-label="부족했던 점">
+      <h3>부족했던 점</h3>
+      <ul>{% for m in p.limits %}<li>{{ m | replace: ". ", ".<br>" }}</li>{% endfor %}</ul>
+      <a href="{{ '/posts/' | append: p.limits_post | append: '/' | relative_url }}">되돌아본 글</a>
+    </section>
     <dl class="spec__rows">
-      <div><dt>부족했던 점</dt><dd><ul>{% for m in p.limits %}<li>{{ m }}</li>{% endfor %}</ul><a href="{{ '/posts/' | append: p.limits_post | append: '/' | relative_url }}">되돌아본 글</a></dd></div>
       <div><dt>역할</dt><dd>{{ p.role }}<small>{{ p.team }}<br>{{ p.period }}</small></dd></div>
       <div><dt>기술</dt><dd class="spec__stack">{% for s in p.stack %}<span>{{ s }}</span>{% endfor %}</dd></div>
       <div><dt>더 보기</dt><dd class="golinks">{% if rel.size > 0 %}<a href="{{ '/posts/' | relative_url }}?project={{ p.key | url_encode }}">기술 글 {{ rel.size }}편</a>{% endif %}{% for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</dd></div>
