@@ -1,7 +1,7 @@
 # 홈 "대표 프로젝트". 첫 항목이 넓은 대표 칸, 나머지는 작은 칸, other: true 는 "그 밖의 프로젝트" 한 줄.
 # 사실은 sources.md의 자료(포트폴리오 원본 06_포트폴리오.md, 이 저장소 글, PR)에 있는 것만 쓴다.
 # key 는 글 Front Matter의 project 값과 같아야 "관련 글"이 붙는다.
-# shot: 실제 화면 캡처(assets/images/work/, 16:10) / shot_alt: 캡처 설명 / icon: 노트북 바탕화면 아이콘
+# shot: 실제 화면 캡처(assets/images/work/, 1600x1000. 화면에서 자르지 않고 전체를 보여 주므로 카드나 글자가 끊기지 않는 곳에서 자른다) / shot_alt: 캡처 설명 / icon: 노트북 바탕화면 아이콘
 # tone: 상세 창 포인트 색(tokens.css의 --p-*) / talks: 발표 자료. 쪽 그림은 assets/images/talks/<dir>/01.webp…, mine = 내 담당이 적힌 쪽. 팀원 이름·계정은 그림에서 가린다
 # team: 팀 전체 사실 / mine: 내가 직접 한 일(상세 창에 모두 보임) / results: 검증 근거가 있는 결과, cond = 측정 조건(작은 글씨로 따로 보임)
 
@@ -12,7 +12,7 @@
     - { name: "개인 발표", dir: "chagok-me", pages: 9, desc: "예약 충돌과 시간대 오류를 해결한 과정" }
     - { name: "팀 발표", dir: "chagok-team", pages: 15, desc: "5인 팀 최종 발표", mine: 13 }
   shot: "/assets/images/work/chagok.webp"
-  shot_alt: "차곡 홈 화면. 주간 예약 캘린더와 선택한 예약의 상세 정보"
+  shot_alt: "차곡 재점검 대상 화면. 점검 시기가 된 고객과 차량 목록"
   icon: "/assets/images/work/chagok-icon.webp"
   tagline: "소규모 정비소 직원용 예약·고객 관리 CRM"
   period: "2026.11.22 ~ 2026.12.10"
@@ -41,7 +41,7 @@
   talks:
     - { name: "개인 발표", dir: "moneybeetle-me", pages: 5, desc: "경제 용어 검색 설계와 탈퇴 인증 경쟁 해결" }
     - { name: "팀 발표", dir: "moneybeetle-team", pages: 23, desc: "4인 팀 최종 발표", mine: 16 }
-  shot: "/assets/images/work/moneybeetle-crop.webp"
+  shot: "/assets/images/work/moneybeetle.webp"
   shot_alt: "MoneyBeetle 모의투자 화면. 시즌 진행 현황과 투자 가능 금액"
   icon: "/assets/images/work/moneybeetle-icon.webp"
   tagline: "사회초년생을 위한 금융 용어·청약·모의투자 학습 서비스"
@@ -67,7 +67,7 @@
   tone: pinder
   talks:
     - { name: "팀 발표", dir: "pinder-team", pages: 10, desc: "4인 팀 최종 발표", mine: 7 }
-  shot: "/assets/images/work/pinder-crop.webp"
+  shot: "/assets/images/work/pinder.webp"
   shot_alt: "p:nder 여행지 탐색 화면. 제주도와 부산 여행지 카드"
   icon: "/assets/images/work/pinder-icon.webp"
   tagline: "방문지를 넣으면 여행 동선을 짜 주는 서비스"

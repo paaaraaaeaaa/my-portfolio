@@ -23,6 +23,11 @@
   --c-code-ui-line:  #30363D;
   --c-code-ui-text:  #8B949E;
   --c-code-text:     #E6EDF3;
+  --c-code-key: #FF7B72;  /* 예약어, 지운 줄 */
+  --c-code-str: #A5D6FF;  /* 문자열 */
+  --c-code-type: #79C0FF; /* 타입, 숫자 */
+  --c-code-fn: #D2A8FF;   /* 함수, 애너테이션 */
+  --c-code-add: #7EE787;  /* 더한 줄 */
 
   /* ---------- Color · 글자 ---------- */
   --c-text:          #E3E3E1;  /* 본문 */

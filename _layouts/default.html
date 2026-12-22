@@ -6,6 +6,8 @@
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
 <script>
+  /* 노트북의 기술 글 창 안이면 상단바와 푸터를 뺀다(site.css) */
+  if (self !== top) document.documentElement.classList.add('framed');
   /* 테마: 블로그와 같은 키(theme)를 써서 선택을 함께 기억한다. 저장된 선택 > 기기 설정 > 다크 */
   (function () {
     var t;
