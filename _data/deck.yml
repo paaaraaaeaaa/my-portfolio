@@ -1,4 +1,4 @@
-# 홈 포트폴리오 창의 왼쪽 목차. page는 assets/portfolio.pdf의 쪽 번호, result는 그 쪽에 적힌 결과 수치.
+# 홈 포트폴리오 창의 왼쪽 목차. page는 포트폴리오 PDF의 쪽 번호, result는 그 쪽에 적힌 결과 수치.
 # PDF를 바꾸면 python scripts/render_deck.py 로 쪽 그림을 다시 만들고, 여기 쪽 번호와 수치도 맞춘다.
 - name: "소개"
   items:

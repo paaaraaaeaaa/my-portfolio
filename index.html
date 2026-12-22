@@ -63,9 +63,11 @@ home: true
                 <div class="race"><button class="race__go" type="button">동시에 예약하기</button><p class="race__msg" aria-live="polite">A와 B가 같은 차량, 같은 시간을 예약합니다.</p></div>
               </div>
             </section>
-            <section class="win" id="app-6" data-name="기술 글" aria-label="기술 글 {{ site.posts.size }}편" tabindex="-1" hidden>
+            {%- comment -%} 기술 글: /posts/ 페이지를 창 안에 그대로 띄운다. 창을 처음 열 때 불러온다(loading=lazy) {%- endcomment %}
+            <section class="win win--web" id="app-6" data-name="기술 글" aria-label="기술 글 {{ site.posts.size }}편" tabindex="-1" hidden>
               <div class="win__bar"><span>기술 글 {{ site.posts.size }}편</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
-              <div class="win__body"><ul class="win__list">{% for post in site.posts limit: 4 %}<li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>{% endfor %}</ul></div>
+              <div class="web"><iframe title="기술 글" src="{{ '/posts/' | relative_url }}" loading="lazy"></iframe></div>
+              <div class="win__foot"><button type="button" class="web__back" disabled>← 목록으로</button><a class="web__new" href="{{ '/posts/' | relative_url }}" target="_blank" rel="noopener">새 탭에서 크게 보기</a></div>
             </section>
           </div>
         </div>
@@ -91,7 +93,7 @@ home: true
   <p class="deck__desc">차곡과 MoneyBeetle에서 문제를 찾고, 고치고, 검증한 기록입니다.</p>
   <div class="pv" tabindex="-1" role="region" aria-label="김예린 포트폴리오. 왼쪽·오른쪽 화살표로 넘깁니다">
     <div class="pv__bar">
-      <span class="pv__name">포트폴리오.pdf</span>
+      <span class="pv__name">포트폴리오</span>
       <span class="pv__pager">
         <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
         <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / {{ pages.size }}</span>
@@ -99,7 +101,6 @@ home: true
       </span>
       <span class="pv__tools">
         <button class="pv__tool" type="button" data-open="zoom">크게 보기</button>
-        <a class="pv__tool pv__tool--main" href="{{ '/assets/portfolio.pdf' | relative_url }}" download="김예린_포트폴리오.pdf">PDF 다운로드</a>
       </span>
     </div>
     <nav class="pv__toc" aria-label="포트폴리오 목차">

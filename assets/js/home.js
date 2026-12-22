@@ -39,6 +39,21 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { bar.addEventListener(n, function () { from = null; }); });
   });
+  // 기술 글 창: 글을 읽는 중에만 목록 버튼이 켜지고, 새 탭 링크는 지금 보는 글을 따라간다. 테마도 함께 바꾼다
+  var web = document.getElementById('app-6'), frame = web.querySelector('iframe'), back = web.querySelector('.web__back'), fresh = web.querySelector('.web__new'), list = fresh.href;
+  frame.addEventListener('load', function () {
+    var at = frame.contentWindow.location;
+    if (at.protocol === 'about:') return;
+    fresh.href = at.href; back.disabled = at.pathname === new URL(list).pathname;
+  });
+  back.addEventListener('click', function () { frame.contentWindow.location.href = list; });
+  new MutationObserver(function () {
+    frame.contentDocument.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme'));
+    if (frame.contentWindow.swapThemeImages) frame.contentWindow.swapThemeImages(document.documentElement.getAttribute('data-theme'));
+  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  // 글 안을 누르면 이쪽에는 클릭이 오지 않으므로, 포커스가 넘어간 것을 보고 창을 앞으로 올린다
+  window.addEventListener('blur', function () { if (document.activeElement === frame) raise(web); });
+
   // 첫 화면: 넓으면 차곡 화면 위에 소개 창을 겹쳐 둔다. 휴대폰은 소개 창 하나만
   if (!small.matches) document.getElementById('app-2').hidden = false;
   raise(document.getElementById('app-1'));

@@ -16,32 +16,41 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   swapThemeImages(t);
 });
 
+// 노트북의 기술 글 창 안: 글 목록과 글만 창 안에서 열고, 나머지 링크(GitHub, 블로그 등)는 새 탭으로 보낸다
+if (self !== top) document.addEventListener('click', function (e) {
+  var a = e.target.closest('a[href]');
+  if (a && !(a.origin === location.origin && /^\/[^/]+\/posts\//.test(a.pathname))) { a.target = '_blank'; a.rel = 'noopener'; }
+});
+
+// 그림 잠금: 끌어내기와 오른쪽 클릭 저장을 막는다. 화면 캡처까지 막지는 못한다
+['dragstart', 'contextmenu'].forEach(function (n) {
+  document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('img, .pv, .talk__deck')) e.preventDefault(); });
+});
+
 // 기술 글: 직군 탭. "전체"면 사이드바 없이 글만, 직군을 고르면 그 직군의 세부 역량 목록이 왼쪽에 나온다.
-// 글은 data-roles "|직군|", data-comps "|직군/역량|". 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
+// 글은 data-roles "|직군|", data-comps "|직군/역량|". 프로젝트(data-project)도 함께 걸린다. 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
 (function () {
   var sec = document.querySelector('.posts-sec');   // 전체 글 페이지(/posts/)에만 있다
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
   var rows = all('.post-row'), tabs = all('.tab'), navs = all('.areas');
   var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var role = '', comp = '', page = 0, PER = 3;
+  var role = '', comp = '', page = 0, PER = 8;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
-  // 홈 프로젝트 카드의 "기술 글 N편"은 /posts/?project=키 로 온다: only = 행을 받아 참/거짓, 탭·역량·검색과 함께 걸린다
-  var only = null, onlyBox = sec.querySelector('.only');
-  function setOnly(fn, label) {
-    only = fn; onlyBox.hidden = !fn; onlyBox.querySelector('.only__label').textContent = label || '';
-    role = ''; comp = ''; search.value = '';
-    tabs.forEach(function (x, i) { x.classList.toggle('is-on', i === 0); x.setAttribute('aria-selected', i === 0); });
-    page = 0; apply();
-  }
-  onlyBox.querySelector('.only__clear').addEventListener('click', function () {
-    setOnly(null);
-    history.replaceState(null, '', location.pathname);   // 주소의 ?project= 도 지운다
+  // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
+  var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
+  if (!projs.some(function (b) { return b.dataset.project === proj; })) proj = '';
+  function markProj() { projs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.project === proj); }); }
+  projs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      proj = b.dataset.project; markProj(); reset();
+      history.replaceState(null, '', location.pathname + (proj ? '?project=' + encodeURIComponent(proj) : ''));
+    });
   });
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase(), shown = 0;
-    var pool = rows.filter(function (r) { return (!only || only(r)) && (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
+    var pool = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
     navs.forEach(function (nav) {
       nav.hidden = nav.dataset.for !== role;
       if (nav.hidden) return;
@@ -85,8 +94,47 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   });
   all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; reset(); }); });
   search.addEventListener('input', reset);
-  var proj = new URLSearchParams(location.search).get('project');
-  if (proj) setOnly(function (r) { return r.dataset.project === proj; }, proj + ' 기술 글'); else apply();
+  markProj(); apply();
+})();
+
+// 글 본문: 소제목 역할의 짧은 항목 표시, 오른쪽 목차, mermaid 그림
+(function () {
+  var body = document.querySelector('.article__body'), toc = document.querySelector('.toc');
+  if (!body) return;
+  [].forEach.call(body.querySelectorAll('li > ul'), function (ul) {
+    var own = ul.previousSibling ? ul.parentNode.textContent.slice(0, -ul.textContent.length).trim() : '';
+    if (own && own.length <= 30 && !/[.다]$/.test(own.replace(/입니다$/, ''))) ul.parentNode.classList.add('label');
+  });
+  var heads = [].slice.call(body.querySelectorAll('h2[id]'));
+  var links = heads.map(function (h) {
+    var a = document.createElement('a');
+    a.href = '#' + h.id; a.textContent = h.textContent;
+    return toc.appendChild(a);
+  });
+  function here() {
+    var k = 0;
+    heads.forEach(function (h, n) { if (h.getBoundingClientRect().top < 140) k = n; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = heads.length - 1;
+    links.forEach(function (a, n) { if (n === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  if (heads.length) { addEventListener('scroll', here, { passive: true }); here(); }
+
+  // mermaid 색은 토큰에서 읽고, 테마가 바뀌면 다시 그린다
+  var figs = [].map.call(body.querySelectorAll('.language-mermaid code, code.language-mermaid'), function (code) {
+    var div = document.createElement('div'), old = code.closest('div.language-mermaid') || code.closest('pre');
+    div.className = 'mermaid';
+    var fig = { el: div, src: code.textContent };
+    if (window.mermaid) old.replaceWith(div);
+    return fig;
+  });
+  if (!figs.length || !window.mermaid) return;
+  function draw() {
+    var css = getComputedStyle(document.documentElement), v = function (n) { return css.getPropertyValue(n).trim(); };
+    mermaid.initialize({ startOnLoad: false, theme: 'base', fontFamily: v('--font-sans'), themeVariables: { background: v('--c-bg'), primaryColor: v('--c-surface'), primaryTextColor: v('--c-text'), primaryBorderColor: v('--c-line-strong'), lineColor: v('--c-text-3'), secondaryColor: v('--c-surface-2'), tertiaryColor: v('--c-bg'), clusterBkg: v('--c-bg'), clusterBorder: v('--c-line-strong'), edgeLabelBackground: v('--c-bg') } });
+    figs.forEach(function (f, n) { mermaid.render('fig' + n, f.src).then(function (r) { f.el.innerHTML = r.svg; }, function () { f.el.textContent = f.src; }); });
+  }
+  document.fonts.ready.then(draw);
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 })();
 
 // 포트폴리오 창: 미리 만들어 둔 쪽 그림을 바꿔 끼운다. 목차·쪽 목록·화살표 키·밀기로 넘기고, 확대·전체 화면은 크게 보기 창(dialog)
@@ -97,7 +145,6 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   var main = $('.pv__main'), screenBox = $('.pv__screen'), thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
   var pages = allOf('.pv__thumb'), toc = allOf('[data-page]'), n = pages.length, i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  pv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // k쪽 그림을 받아 둔다. 다 받은 뒤에 바꿔 끼워야 빈 칸이 번쩍이지 않는다. 실패해도 넘어가고, 그때는 브라우저가 다시 받는다
   function load(k) { var m = new Image(); m.src = pages[k].dataset.src; return m.decode().catch(function () {}); }
