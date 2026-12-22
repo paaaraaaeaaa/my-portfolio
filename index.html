@@ -3,7 +3,7 @@ layout: default
 home: true
 ---
 {%- comment -%}
-  홈: 노트북 한 대가 첫 화면이다. 아래 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
+  홈: 노트북 한 대가 첫 화면이다. 왼쪽 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
   아래로 포트폴리오(큰 PDF 창) → 프로젝트(바탕화면 위 창 모양 카드, 누르면 상세 창) → 기술 글 → 연락.
 {%- endcomment -%}
 {%- assign projs = site.data.projects | where_exp: "p", "p.other != true" -%}
@@ -85,29 +85,32 @@ home: true
 </section>
 
 {%- comment -%}
-  포트폴리오: 이 사이트에서 가장 중요한 구역이라 노트북 바로 아래에 둔다. PDF 앱 창 모양이고, 위쪽 장 버튼은 _data/deck.yml, 쪽 그림(assets/images/deck)은 scripts/render_deck.py가 PDF로 만든다
+  포트폴리오: 이 사이트에서 가장 중요한 구역이라 노트북 바로 아래에 둔다. 노트북 화면과 헷갈리지 않게 창이 아니라 종이 묶음 모양이다. 왼쪽에 제목과 장 버튼, 오른쪽에 쪽 그림. 장 버튼은 _data/deck.yml, 쪽 그림(assets/images/deck)은 scripts/render_deck.py가 PDF로 만든다
 {%- endcomment %}
 {%- assign pages = site.static_files | where_exp: "f", "f.path contains '/assets/images/deck/p'" | sort: "path" %}{% assign ver = site.time | date: "%s" %}
 <section class="deck" id="deck">
-  <h2>포트폴리오</h2>
-  <p class="deck__desc">차곡과 MoneyBeetle에서 문제를 찾고, 고치고, 검증한 기록입니다.</p>
   <div class="pv" tabindex="-1" role="region" aria-label="김예린 포트폴리오. 왼쪽·오른쪽 화살표로 넘깁니다">
-    <div class="pv__bar">
+    <div class="pv__side">
+      <h2>포트폴리오</h2>
+      <p>차곡과 MoneyBeetle에서 문제를 찾고, 고치고, 검증한 기록입니다.</p>
       <nav class="pv__toc" aria-label="포트폴리오 목차">{% for c in site.data.deck %}<button type="button" data-page="{{ c.page }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ c.name }}</button>{% endfor %}</nav>
-      <span class="pv__pager">
-        <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
-        <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / {{ pages.size }}</span>
-        <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
-      </span>
-      <span class="pv__tools">
+      <div class="pv__ctl">
+        <span class="pv__pager">
+          <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / {{ pages.size }}</span>
+          <button class="pv__btn" type="button" data-step="1" aria-label="다음 쪽"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+        </span>
         <button class="pv__tool" type="button" data-open="zoom">크게 보기</button>
-      </span>
+      </div>
     </div>
     <div class="pv__screen">
       <button class="pv__zoomin" type="button" data-open="zoom" aria-label="크게 보기"><img class="pv__main" src="{{ pages.first.path | relative_url }}?v={{ ver }}" data-pages="{{ pages.size }}" alt="" width="2160" height="1215" draggable="false"></button>
     </div>
     <dialog class="pv__zoom" aria-label="포트폴리오 크게 보기">
       <div class="pv__zoombox"><div class="pv__zoomview"><img class="pv__zoomimg" alt="" draggable="false"></div>
+      <div class="pv__thumbs" role="group" aria-label="쪽 목록">
+        {%- for f in pages %}<button type="button" data-page="{{ forloop.index }}" aria-label="{{ forloop.index }}쪽"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ f.path | replace: '/deck/p', '/deck/t' | relative_url }}?v={{ ver }}" alt="" width="260" height="146" loading="lazy" draggable="false"></button>{% endfor %}
+      </div>
       <div class="pv__zoombar">
         <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
         <span class="pv__count"><b class="pv__cur">1</b> / {{ pages.size }}</span>

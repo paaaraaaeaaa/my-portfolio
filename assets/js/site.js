@@ -142,7 +142,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   if (!pv) return;
   var $ = function (s) { return pv.querySelector(s); }, allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
   var main = $('.pv__main'), screenBox = $('.pv__screen'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
-  var toc = allOf('[data-page]'), n = Number(main.dataset.pages), first = main.getAttribute('src'), i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
+  var toc = allOf('.pv__toc button'), strip = $('.pv__thumbs'), thumbs = allOf('.pv__thumbs button'), n = Number(main.dataset.pages), first = main.getAttribute('src'), i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function src(k) { return first.replace('p01.', 'p' + ('0' + (k + 1)).slice(-2) + '.'); }
@@ -158,6 +158,7 @@ if (self !== top) document.addEventListener('click', function (e) {
     allOf('[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
     // 목차: 시작 쪽이 지금 쪽보다 크지 않은 마지막 항목
     mark(toc, toc.filter(function (b) { return b.dataset.page <= k + 1; }).pop());
+    follow();
     load(k).then(function () {
       if (i !== k) return;
       main.src = src(k);
@@ -166,6 +167,16 @@ if (self !== top) document.addEventListener('click', function (e) {
       if (k + 1 < n) load(k + 1);
     });
   }
+
+  // 크게 보기 아래 쪽 목록: 지금 쪽을 표시하고 가운데로 데려온다. 세로 휠은 가로로 바꾼다
+  function follow() {
+    mark(thumbs, thumbs[i]);
+    if (zoom.open) strip.scrollTo({ left: thumbs[i].offsetLeft - (strip.clientWidth - thumbs[i].offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
+  strip.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    strip.scrollLeft += e.deltaY; e.preventDefault();
+  }, { passive: false });
 
   // 크게 보기: 100% = 창에 맞춤, 그 위는 창 너비의 배수. 창 안에서 스크롤로 옮겨 본다
   function drawZoom() {
@@ -185,7 +196,7 @@ if (self !== top) document.addEventListener('click', function (e) {
     if (d.step) show(i + Number(d.step));
     else if (d.page) show(d.page - 1);
     else if (d.z) setZoom(Number(d.z));
-    else if (d.open === 'zoom') { zi = 0; zoom.showModal(); drawZoom(); }
+    else if (d.open === 'zoom') { zi = 0; zoom.showModal(); drawZoom(); follow(); }
     else if (d.open === 'full') {
       // dialog 자체는 전체 화면이 될 수 없어서(명세) 안쪽 상자를 올린다. 막히면 크게 보기 창으로 남는다
       if (document.fullscreenElement) document.exitFullscreen();

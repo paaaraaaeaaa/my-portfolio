@@ -49,13 +49,21 @@ a { color: inherit; }
 .pv__zoomin { display: block; width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: zoom-in; }
 .pv__zoom { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: var(--s-5); border: 0; background: var(--c-bg); color: var(--c-text); }
 .pv__zoom[open] { display: flex; }
-.pv__zoombox { flex: 1; display: flex; flex-direction: column; gap: var(--s-4); min-height: 0; background: var(--c-bg); }
+.pv__zoombox { flex: 1; display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; min-height: 0; background: var(--c-bg); }
 .pv__zoombox:fullscreen { padding: var(--s-5); }
 .pv__zoom::backdrop { background: var(--c-bg); }
 .pv__zoomview { flex: 1 1 0; min-height: 0; overflow: auto; display: grid; place-items: center; }
 .pv__zoomimg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pv__zoomview:not(.is-zoomed) { grid-template: 100% / 100%; overflow: hidden; }
 .pv__zoomview.is-zoomed { place-items: start; }
 .pv__zoomview.is-zoomed .pv__zoomimg { height: auto; max-width: none; object-fit: fill; cursor: grab; }
+.pv__thumbs { position: relative; flex: none; display: flex; gap: var(--s-3); overflow-x: auto; padding: 4px 4px var(--s-3); scrollbar-width: thin; scrollbar-color: var(--c-text-3) transparent; }
+.pv__thumbs button { flex: none; width: 8rem; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-strong); cursor: pointer; }
+.pv__thumbs button:first-child { margin-left: auto; }
+.pv__thumbs button:last-child { margin-right: auto; }
+.pv__thumbs img { display: block; width: 100%; height: 100%; filter: brightness(var(--shot-dim)); }
+.pv__thumbs button:hover { box-shadow: 0 0 0 2px var(--c-text-3); }
+.pv__thumbs button[aria-current] { box-shadow: 0 0 0 3px var(--c-text); }
 .pv__zoombar { flex-wrap: wrap; }
 .pv__scale { display: inline-flex; align-items: center; gap: var(--s-2); }
 .pv__zv { min-width: 3.5em; text-align: center; color: var(--c-text); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
