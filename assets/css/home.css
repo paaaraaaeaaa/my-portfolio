@@ -52,11 +52,11 @@
 .win p, .win dl, .win dd, .win ul { margin: 0; padding: 0; }
 .win__flow { display: grid; grid-template-columns: minmax(0, 1fr) 11em; align-items: center; gap: 1.2em; padding: 1.2em; }
 .win__flow .flow__svg { width: 100%; max-height: 30cqw; }
-.win__list { list-style: none; }
-.win__list li + li { border-top: 1px solid var(--c-line); }
-.win__list a { display: block; padding: .7em 0; overflow: hidden; font-weight: var(--fw-medium); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
-.win__body:has(.win__list) { padding-block: .6em; }
-.win__list a:hover { color: var(--c-signal); }
+/* 기술 글 창: /posts/ 페이지를 80%로 줄여 넓게 보여 준다 */
+.win--web { height: 95%; }
+.web { flex: 1; min-height: 0; overflow: hidden; }
+.web iframe { display: block; width: 125%; height: 125%; border: 0; transform: scale(.8); transform-origin: 0 0; }
+.win__foot .web__back:disabled { visibility: hidden; }
 
 /* ---- 도크: 화면 아래 가운데. 열린 창은 아이콘 밑에 점이 찍힌다(aria-expanded, home.js) ---- */
 .icons { order: 1; flex: none; display: flex; align-self: center; margin-bottom: .6em; padding: .35em .5em; border-radius: 1em; background: var(--lt-glass); box-shadow: 0 0 0 1px var(--lt-icon-line); }
@@ -73,12 +73,12 @@
 .win--memo .win__body { padding: 1.2em 1.4em; }
 .win--memo p { text-wrap: pretty; }
 .win--memo p + p { margin-top: .8em; }
-.win--shot { left: 5%; top: 5%; width: 60%; }
+.win--shot { left: 5%; top: 5%; width: 55%; }
 :where(#app-3).win { left: 20%; top: 3%; }
 :where(#app-4).win { left: 35%; top: 4%; }
 :where(#app-5).win { left: 9%; top: 3%; width: 82%; }
-:where(#app-6).win { left: 14%; top: 7%; }
-.win__shot { display: block; min-height: 0; width: 100%; height: auto; aspect-ratio: 16 / 9.4; object-fit: cover; object-position: 50% 0; }
+:where(#app-6).win { left: 6%; top: 2.5%; width: 88%; }
+.win__shot { display: block; min-height: 0; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
 .win__foot { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding: .7em 1.1em; border-top: 1px solid var(--c-line); font-size: .9em; }
 .win__foot p { color: var(--c-text-2); }
 .win__foot button { flex: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: .3em; cursor: pointer; }
@@ -173,8 +173,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .pv__bar .pv__btn { width: 2.1rem; height: 2.1rem; border-color: transparent; }
 .pv__bar .pv__btn:hover:not(:disabled) { background: var(--c-surface-2); color: var(--c-text); border-color: transparent; }
 .pv__bar .pv__tool { padding: .3rem .8rem; white-space: nowrap; }
-.pv__bar .pv__tool--main { background: var(--c-text); border-color: var(--c-text); color: var(--c-bg); }
-.pv__bar .pv__tool--main:hover { background: var(--c-signal); border-color: var(--c-signal); color: var(--c-bg); }
 .pv__count { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
 .pv__tools { display: flex; justify-content: flex-end; gap: var(--s-2); }
 .pv__toc { grid-row: 2 / span 2; padding: var(--s-2) var(--s-3) var(--s-4); border-right: 1px solid var(--c-line); }
@@ -206,7 +204,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .work > h2, .notes h2, .bye h2 { margin: 0 0 var(--s-5); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: -.02em; }
 .work ul { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--c-line); }
 .item { position: relative; display: grid; grid-template-columns: 13rem minmax(0, 1fr) auto; align-items: center; gap: var(--s-6); padding: var(--s-5) 0; border-top: 1px solid var(--c-line); }
-.item img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--c-line); }
+.item img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; border-radius: var(--r-sm); box-shadow: 0 0 0 1px var(--c-line); }
 .item h3 { margin: 0; font-size: var(--fs-md); line-height: 1.5; }
 .item p { margin: 0; line-height: 1.6; color: var(--c-text-2); }
 .item .item__stack, .item .item__meta { font-size: var(--fs-xs); color: var(--c-text-3); }
