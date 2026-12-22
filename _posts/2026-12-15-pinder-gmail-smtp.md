@@ -11,8 +11,8 @@ roles:
     main: 기술 판단
     items: [기술 판단]
 project_type: [기술 전환, 장애 대응]
-portfolio_items: [문제 분석, 의사 결정, 해결 방법, 회고]
-tags: [제약 기반 설계, 트레이드오프, 적정 설계]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 해결 방법, 검증 결과]
+tags: [문제 정의, 제약 기반 설계, 트레이드오프, 적정 설계]
 sources:
   - { label: "블로그 연동기: Resend로는 학교 이메일에 인증번호를 못 보냈다", url: "https://paaaraaaeaaa.github.io/my-blog/projects/pinder-gmail-smtp/" }
   - { label: "커밋 59031dc (Resend 실패 시 로그 대체, chat 라우트 문법 수정)", url: "https://github.com/team-hello-pj/pinder/commit/59031dc" }
@@ -116,6 +116,41 @@ export async function sendVerificationEmail(email: string, code: string): Promis
 - Resend 의존성을 지우고 nodemailer를 넣었습니다 (`f60e6c8`, 4개 파일).
 - 깨진 `/api/chat`(팀원 커밋의 `JSON.stringify` 괄호 불일치)을 실제 호출로 재현한 뒤 같은 커밋에서 고쳤습니다 (`59031dc`, 2개 파일).
 - 수치 지표는 없습니다.
+
+## 포트폴리오 이미지
+
+### 해결 과정
+
+```mermaid
+flowchart LR
+    A["처음<br/>Resend 거부 시 에러<br/>가입이 막힘"] -->|"11:03 커밋 59031dc"| B["1차 수정<br/>실패를 서버 로그로 대체<br/>가입은 계속, 메일은 안 감"]
+    B -->|"11:17 커밋 f60e6c8"| C["2차 수정<br/>Gmail SMTP로 발송<br/>수신자 제한 없음"]
+    C --> D["학교 이메일의<br/>받은 편지함에서 확인"]
+```
+
+- 가입이 막히지 않게 하는 수정과 발송 수단을 바꾸는 수정을 나눠 진행한 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant A as 인증번호를 보내는 API
+    participant E as sendVerificationEmail
+    participant G as Gmail SMTP
+    participant L as 서버 로그
+    A->>E: 이메일과 인증번호
+    alt Gmail 환경변수가 없음
+        E->>L: 인증번호를 로그로 대체
+    else 환경변수가 있음
+        E->>G: nodemailer로 발송
+        opt 발송 중 예외
+            E->>L: 실패와 인증번호 기록
+        end
+    end
+    E-->>A: 어느 경우에도 에러를 던지지 않음
+```
+
+- 설정이 없거나 발송이 실패해도 가입 흐름이 멈추지 않는 현재 발송 함수의 동작을 보여 줍니다.
 
 ## 출처
 

@@ -12,7 +12,7 @@ roles:
     items: [설계, 테스트와 품질 평가]
 project_type: [구조 개선, 개발 조직 협업]
 portfolio_items: [문제 분석, 의사 결정, 해결 과정, 검증 결과]
-tags: [제약 기반 설계, 유지보수성 확보, 트레이드오프, 적정 설계]
+tags: [문제 정의, 제약 기반 설계, 유지보수성 확보, 트레이드오프, 적정 설계]
 sources:
   - { label: "이슈 #287 캐시 출처 CashSource enum", url: "https://github.com/bukkeu/my-home-finish/issues/287" }
   - { label: "이슈 #288 회원 상태 MemberStatus enum", url: "https://github.com/bukkeu/my-home-finish/issues/288" }
@@ -128,6 +128,40 @@ default Page<Member> search(String role, String status, String keyword, Pageable
 
 - 측정 조건: 모두 `dev` 기준으로 PR 본문에 기록한 값입니다. 문자열 상수는 점검 당시 73개였고, 그사이 다른 PR들이 줄여 정리 직전 62개였습니다.
 - 테스트: PR #308 시점 1,103개, PR #335 시점 1,234개 모두 통과(실패 0). 회원 상태 변경 규칙 테스트는 0개 → 6개가 됐습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    subgraph BEFORE["문자열 상수일 때"]
+        A1["주거·문의·강의 도메인"] -->|"상수를 쓰려고 import"| A2["Notification 엔티티"]
+    end
+    subgraph AFTER["enum으로 옮긴 뒤"]
+        B1["주거·문의·강의 도메인"] -->|"NotificationType 전달"| B2["NotificationService.send"]
+        B2 --> B3["Notification 엔티티"]
+    end
+    BEFORE --> AFTER
+```
+
+- 다른 도메인이 상수 때문에 알림 엔티티에 묶여 있던 관계가 공개 메서드를 거치도록 바뀐 것을 보여 줍니다.
+
+### 의사 결정
+
+```mermaid
+sequenceDiagram
+    participant S as 관리자 서비스 (팀원 코드)
+    participant R as AdminMemberRepository
+    participant E as MemberStatus
+    S->>R: search 호출, 상태는 문자열 그대로
+    R->>E: from으로 문자열을 enum으로 변환
+    E-->>R: MemberStatus 값
+    R->>R: searchByStatus로 enum 칼럼 조회
+    R-->>S: 회원 목록
+```
+
+- 회원 상태 필드는 enum으로 바꾸되, 연결 메서드를 두어 팀원의 호출 코드는 그대로 두기로 한 결정을 보여 줍니다.
 
 ## 출처
 

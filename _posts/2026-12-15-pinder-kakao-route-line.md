@@ -6,13 +6,13 @@ period: "2026.09"
 roles:
   - name: 프론트엔드 역량
     main: 웹 화면과 기능 개발
-    items: [웹 화면과 기능 개발, API 연동과 상태 관리]
+    items: [웹 화면과 기능 개발, API 연동과 상태 관리, 문제 정의와 해결 주도, 사용자 경험 개선]
   - name: 프로덕트 엔지니어 역량
     main: 풀스택 제품 개발
     items: [풀스택 제품 개발, 요구사항 구체화와 범위 결정]
-project_type: [안정성 개선]
+project_type: [안정성 개선, 사용성 개선]
 portfolio_items: [문제 분석, 해결 과정, 해결 방법]
-tags: [문제 정의, 스펙 기반 구현, 유지보수성 확보]
+tags: [문제 정의, 트레이드오프, 유지보수성 확보]
 sources:
   - { label: "블로그 연동기: 지도에 선이 안 그려진다", url: "https://paaaraaaeaaa.github.io/my-blog/projects/pinder-kakao-map/" }
   - { label: "p:nder 커밋 df15506 (실제 오류 표시)", url: "https://github.com/team-hello-pj/pinder/commit/df15506793be12dafb85ca4d4a4cd261629bd71a" }
@@ -35,6 +35,8 @@ sources:
 - 프론트엔드 역량
   - 주 역량은 웹 화면과 기능 개발입니다. 플래너 지도의 경로선 표시 기능을 직접 맡아, 구간마다 따로 Polyline을 그리고 `routeCache`·`segments`가 바뀔 때마다 다시 그리도록 고친 부분입니다.
   - API 연동과 상태 관리는 카카오 API 오류 메시지를 화면까지 그대로 전달한 것, 실패 캐시를 재시도 대상으로 돌린 것, 일차마다 순서대로 도는 비동기 호출이 최신 콜백을 쓰게 `ref`로 감싼 부분입니다.
+  - 문제 정의와 해결 주도는 "선이 안 보인다"는 같은 신고를 하나의 버그로 단정하지 않고, 매번 다시 확인해 서로 다른 원인 다섯 개로 나눠 고친 부분입니다.
+  - 사용자 경험 개선은 실패한 구간에 실제 오류 이유를 보여 주고, 일부 구간이 실패해도 나머지 선은 보이게 하고, 이동수단을 바꾸면 버튼을 다시 누르지 않아도 지도가 바뀌게 한 부분입니다.
 - 프로덕트 엔지니어 역량
   - 주 역량은 풀스택 제품 개발입니다. 같은 증상의 원인을 화면(`PlannerClient.tsx`)과 카카오를 부르는 서버 API 라우트(`src/app/api/kakao/route.ts`) 양쪽에서 찾아, 서버가 보내는 `priority` 값까지 고친 부분입니다.
   - 요구사항 구체화와 범위 결정은 도로명 세부 경로 텍스트를 붙였다가, 원래 요청이 "지도 위 실제 경로선"이었다는 피드백을 받고 화면과 서버 파싱 코드(`src/lib/kakao/server.ts`의 도로명 묶기)까지 되돌린 부분입니다.
@@ -129,6 +131,63 @@ priority: params.priority === 'distance' ? 'DISTANCE' : 'RECOMMEND',
 | 다일차 최적화의 stale 클로저 | `runOptimalRouteRef`로 최신 콜백 호출 | `16cd877` |
 
 - 확인한 동작: 오류 메시지를 드러낸 뒤 세 번째 원인(`SHORTEST`)을 바로 찾았다고 블로그에 기록했습니다. 2일차 이후 경로선이 그려지지 않던 문제는 `16cd877`로 고쳤습니다. 수치 측정은 하지 않았습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart TB
+    A["다일차 최적화<br/>원인: stale 클로저"] --> B["구간별 경로 요청"]
+    B --> C["서버 API 라우트<br/>원인: 없는 priority 값"]
+    C --> D["카카오모빌리티<br/>길찾기 API"]
+    C --> E["routeCache<br/>원인: 실패도 조회함으로 기억"]
+    E --> F["경로선 그리기<br/>원인: 한 구간 실패로 전체 중단"]
+    E --> G["구간 안내 칸<br/>원인: 버튼 위치, 뭉뚱그린 문구"]
+    F --> H["지도"]
+```
+
+"선이 안 보인다"는 증상 하나의 원인 다섯 개가 경로 데이터의 흐름 중 어디에 있었는지 보여 줍니다.
+
+### 해결 과정
+
+```mermaid
+sequenceDiagram
+    participant M as 다일차 반복 호출
+    participant O as 최적 경로 계산
+    participant P as places 상태
+    M->>O: 1일차 계산
+    O->>P: 방문 순서 재정렬
+    alt 수정 전
+        M->>O: 미리 잡아 둔 콜백으로 2일차 계산
+        O->>P: 재정렬 전 places를 읽음
+        Note over M,P: 경로 캐시와 실제 구간이 어긋나 선이 없음
+    else 수정 후
+        M->>O: runOptimalRouteRef로 최신 콜백 호출
+        O->>P: 재정렬된 places를 읽음
+        Note over M,P: 실제 구간과 같은 경로를 조회
+    end
+```
+
+2일차부터 선이 사라지던 stale 클로저 문제를 `ref`로 고친 전후 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+stateDiagram-v2
+    state "아직 조회하지 않음" as Unsearched
+    state "조회 중" as Loading
+    state "성공 캐시" as Ok
+    state "실패 캐시" as Failed
+    [*] --> Unsearched
+    Unsearched --> Loading: 경로 검색
+    Loading --> Ok: 경로 받음
+    Loading --> Failed: 오류 메시지 저장
+    Failed --> Loading: 경로 검색을 다시 누름
+    Ok --> Ok: 다시 요청하지 않고 재사용
+```
+
+실패한 구간만 다시 조회하고 성공한 구간은 재사용하도록 바꾼 캐시 규칙을 보여 줍니다.
 
 ## 출처
 

@@ -11,8 +11,8 @@ roles:
     main: 배포와 운영
     items: [배포와 운영]
 project_type: [장애 대응, 안정성 개선]
-portfolio_items: [문제 분석, 해결 방법, 회고]
-tags: [문제 정의, 트레이드오프, 적정 설계]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법]
+tags: [문제 정의, 제약 기반 설계, 트레이드오프, 유지보수성 확보]
 sources:
   - { label: "커밋 b52a45d (삭제된 사용자를 가리키는 세션을 로그아웃으로 처리)", url: "https://github.com/team-hello-pj/pinder/commit/b52a45d" }
   - { label: "블로그 학습노트 18일차", url: "https://paaaraaaeaaa.github.io/my-blog/cloud/day18/" }
@@ -121,6 +121,44 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 - 사라진 사용자를 가리키는 세션으로 글쓰기·좋아요를 하면 500 대신 401이 나고, 쿠키가 지워집니다.
 - 고친 파일은 `session.ts` 하나입니다 (34줄 추가·11줄 삭제). 호출하는 라우트는 바꾸지 않았습니다.
 - 수치 지표는 없습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+sequenceDiagram
+    participant U as 브라우저
+    participant A as 글쓰기 API
+    participant S as getSessionUser
+    participant D as DB
+    Note over U,D: users 테이블에서 이 사용자의 행은 이미 사라짐
+    U->>A: 남아 있는 세션 쿠키로 글쓰기
+    A->>S: 세션 확인
+    S->>S: JWT 서명만 검증
+    S-->>A: 토큰 안의 사용자 정보
+    A->>D: 그 사용자 id로 저장
+    D-->>A: 외래키 제약 위반
+    A-->>U: 500
+```
+
+- 수정 전에 사라진 사용자의 세션이 서명 검증만 통과해 DB 쓰기까지 가던 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+flowchart TB
+    T["세션 쿠키"] --> V{"JWT 서명이 유효한가"}
+    V -->|"아니요"| N["null 반환"]
+    V -->|"예"| Q["토큰에서 id만 꺼내<br/>users 테이블 조회"]
+    Q --> E{"사용자가 있는가"}
+    E -->|"없음"| C["세션 쿠키 삭제"]
+    C --> N
+    E -->|"있음"| R["DB의 최신 사용자 정보 반환"]
+    N --> X["호출한 API가 401 응답"]
+```
+
+- `getSessionUser` 한 곳에서 사용자 존재를 확인해, 호출하는 API가 이미 하던 401 처리로 이어지는 흐름을 보여 줍니다.
 
 ## 출처
 

@@ -10,6 +10,11 @@ permalink: /posts/
 <section class="wrap posts-sec archive" id="archive">
   <p class="article__back"><a href="{{ '/' | relative_url }}">← 홈</a></p>
   <h1 class="sec-title">기술 글 <span class="archive__n"></span></h1>
+  <div class="views" role="group" aria-label="글을 보는 기준">
+    <button type="button" data-go="problem" aria-pressed="true">푼 문제로 보기</button>
+    <button type="button" data-go="skill" aria-pressed="false">역량으로 보기</button>
+  </div>
+  <div class="view" data-view="problem">
   <div class="posts-sec__head">
     <div class="projs" role="group" aria-label="프로젝트">
       <button class="projs__btn" type="button" data-project="" aria-pressed="true">모든 프로젝트</button>
@@ -17,7 +22,7 @@ permalink: /posts/
       <button class="projs__btn" type="button" data-project="{{ p.key }}" aria-pressed="false">{% if p.icon %}<img src="{{ p.icon | relative_url }}" alt="" width="24" height="24">{% endif %}{{ p.name }}</button>
       {%- endfor %}
     </div>
-    <input class="search" type="search" placeholder="제목 검색" aria-label="기술 글 제목 검색">
+    <input class="search" type="search" placeholder="제목, 태그 검색" aria-label="기술 글 제목, 유형, 항목, 태그 검색">
   </div>
   <div class="tabs" role="group" aria-label="푼 문제">
     <button class="tab" type="button" aria-pressed="true" data-type="">전체 <b></b></button>
@@ -36,7 +41,7 @@ permalink: /posts/
         {%- assign proj = site.data.projects | where: "key", post.project | first %}
         {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture %}
         {%- capture types %}{% for g in site.data.problem_types %}{% for t in post.project_type %}{% if g.types contains t %}|{{ g.name }}{% break %}{% endif %}{% endfor %}{% endfor %}|{% endcapture -%}
-        <li class="post-row" data-roles="{{ roles }}" data-types="{{ types }}" data-project="{{ post.project }}"{% for s in site.data.picks %}{% if s == post.slug %} data-pick="{{ forloop.index }}"{% endif %}{% endfor %}>
+        <li class="post-row" data-roles="{{ roles }}" data-types="{{ types }}" data-project="{{ post.project }}" data-keys="{{ post.project_type | join: ' ' }} {{ post.portfolio_items | join: ' ' }} {{ post.tags | join: ' ' }}"{% for s in site.data.picks %}{% if s == post.slug %} data-pick="{{ forloop.index }}"{% endif %}{% endfor %}>
           <a href="{{ post.url | relative_url }}">
             {% if proj.icon %}<img class="post-row__icon" src="{{ proj.icon | relative_url }}" alt="" width="44" height="44">{% else %}<svg class="post-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}
             <h3 class="post-row__title">{{ post.title }}</h3>
@@ -55,5 +60,33 @@ permalink: /posts/
         <span class="pager__num"><b class="pager__cur">1</b> / <span class="pager__total">1</span></span>
         <button class="pv__btn pager__btn" type="button" data-step="1" aria-label="다음 쪽"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
       </nav>
+  </div>
+  </div>
+  <div class="view" data-view="skill" hidden>
+    {%- comment -%} 역량으로 보기: 직군 → 세부 역량. 그 역량이 주 역량인 글을 먼저, 함께 쓴 글은 접어 둔다. 이어진 역량은 글의 roles에서 읽는다 {%- endcomment %}
+    <div class="tabs" role="group" aria-label="직군">
+      {%- for g in site.data.competencies %}{% assign n = 0 %}{% for p in site.posts %}{% for r in p.roles %}{% if r.name == g.name %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% endfor %}
+      <button class="tab" type="button" aria-pressed="false" data-skillrole="{{ g.name }}">{{ g.name | remove: ' 역량' }} <b>{{ n }}</b></button>
+      {%- endfor %}
+    </div>
+    {%- for g in site.data.competencies %}
+    <div class="skills" data-skills="{{ g.name }}" hidden>
+      {%- for item in g.items %}
+      {%- assign nm = 0 %}{% assign ns = 0 %}{% capture main %}{% endcapture %}{% capture sub %}{% endcapture %}
+      {%- for p in site.posts %}{% for r in p.roles %}{% if r.name == g.name and r.items contains item %}
+      {%- capture row %}{% include skill-row.html post=p item=item %}{% endcapture %}
+      {%- if r.main == item %}{% assign nm = nm | plus: 1 %}{% assign main = main | append: row %}{% else %}{% assign ns = ns | plus: 1 %}{% assign sub = sub | append: row %}{% endif %}
+      {%- endif %}{% endfor %}{% endfor %}
+      {%- assign n = nm | plus: ns %}{% if n > 0 %}
+      <section class="skill" id="{{ g.name | append: '-' | append: item | slugify }}">
+        <h2 class="skill__name">{{ item }} <span>{{ n }}편</span></h2>
+        <div>
+          {% if nm > 0 %}<ul class="skill__list">{{ main }}</ul>{% endif %}
+          {% if ns > 0 %}<details class="skill__more"{% if nm == 0 %} open{% endif %}><summary>이 역량을 함께 쓴 글 {{ ns }}편</summary><ul class="skill__list">{{ sub }}</ul></details>{% endif %}
+        </div>
+      </section>
+      {%- endif %}{% endfor %}
+    </div>
+    {%- endfor %}
   </div>
 </section>

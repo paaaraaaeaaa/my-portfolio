@@ -11,8 +11,8 @@ roles:
     main: 테스트와 품질 평가
     items: [테스트와 품질 평가, 기술 판단]
 project_type: [성능 개선]
-portfolio_items: [문제 분석, 해결 과정, 검증 결과, 회고]
-tags: [문제 정의, 제약 기반 설계, 트레이드오프]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 검증 결과]
+tags: [문제 정의, 요구사항 구체화, 제약 기반 설계, 트레이드오프]
 sources: []
 ---
 

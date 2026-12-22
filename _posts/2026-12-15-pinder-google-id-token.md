@@ -14,8 +14,8 @@ roles:
     main: 웹 화면과 기능 개발
     items: [웹 화면과 기능 개발]
 project_type: [보안 강화, 신규 기능 개발]
-portfolio_items: [문제 분석, 해결 과정, 해결 방법, 회고]
-tags: [문제 정의, 제약 기반 설계, 지속 가능성]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 해결 방법]
+tags: [문제 정의, 요구사항 구체화, 제약 기반 설계, 트레이드오프]
 sources:
   - { label: "블로그 연동기: 구글 로그인, 버튼 하나가 아니라 서명 검증까지였다", url: "https://paaaraaaeaaa.github.io/my-blog/projects/pinder-google-oauth/" }
   - { label: "커밋 f6bc0cb (Google 로그인 1단계)", url: "https://github.com/team-hello-pj/pinder/commit/f6bc0cb" }
@@ -121,6 +121,45 @@ export async function verifyGoogleCredential(
 - 처음 온 구글 계정은 회원가입 화면으로 이동합니다. 환영 이메일은 회원가입 API가 가입을 마칠 때 보냅니다 (`ead2832` 이후 코드 기준. 구글 경로로 가입했을 때 실제 수신을 확인한 기록은 없습니다).
 - 화면 쪽에서는 구글이 그리는 위젯에 스타일을 입힐 수 없어 다크모드에서 흰 박스가 남았습니다. 09-17에 실제 구글 버튼을 투명하게 위에 겹쳐 클릭만 받게 하고, 보이는 버튼은 프로토타입 디자인대로 직접 그렸습니다.
 - 수치 지표는 없습니다.
+
+## 포트폴리오 이미지
+
+### 해결 과정
+
+```mermaid
+flowchart TB
+    A["자리표시자 버튼<br/>눌러도 동작하지 않음"] --> B["09-15 첫 연동<br/>토큰 내용만 풀어 믿음<br/>서명 검증은 TODO"]
+    B --> C["09-16 서버 검증<br/>서명, audience, 이메일 확인 여부"]
+    C --> D["09-16 가입 분기<br/>처음 온 계정은 회원가입 화면으로"]
+    D --> E["09-17 버튼 디자인<br/>구글 버튼을 투명하게 겹침"]
+```
+
+- 임시 구현에서 출발해 서버 검증, 가입 분기, 화면 정리로 이어진 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant U as 브라우저
+    participant S as 구글 로그인 API
+    participant G as google-auth-library
+    participant D as users 테이블
+    U->>S: 구글이 준 ID 토큰
+    S->>G: verifyIdToken으로 서명과 audience 확인
+    alt 검증 실패 또는 확인되지 않은 이메일
+        S-->>U: 401
+    else 검증 통과
+        G-->>S: 구글 ID, 이메일, 이름
+        S->>D: 구글 ID 또는 이메일로 계정 조회
+        alt 기존 계정
+            S-->>U: 로그인
+        else 처음 온 계정
+            S-->>U: needsSignup, 회원가입 화면으로 이동
+        end
+    end
+```
+
+- 서버가 토큰을 먼저 검증한 뒤에야 기존 계정과 처음 온 계정을 나누는 순서를 보여 줍니다.
 
 ## 출처
 

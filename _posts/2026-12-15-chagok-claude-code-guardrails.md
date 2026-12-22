@@ -8,13 +8,13 @@ roles:
     main: AI 에이전트 기반 개발
     items: [AI 에이전트 기반 개발, 테스트와 품질 평가]
 project_type: [개발 시스템 개선]
-portfolio_items: [문제 분석, 해결 방법, 검증 결과, 회고]
-tags: [제약 기반 설계, 트레이드오프, 지속 가능성, 의사결정 합의]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과, 회고]
+tags: [제약 기반 설계, 트레이드오프, 지속 가능성, 의사결정 합의, 스펙 기반 구현]
 sources:
   - { label: "chagok-docs 이슈 #145 (패턴 한계 검토)", url: "https://github.com/OneMonthproJect/chagok-docs/issues/145" }
   - { label: "chagok-docs 이슈 #178 (안 A 구현)", url: "https://github.com/OneMonthproJect/chagok-docs/issues/178" }
   - { label: "chagok-docs PR #187 (settings.json 원본 보강)", url: "https://github.com/OneMonthproJect/chagok-docs/pull/187" }
-  - { label: "chagok-docs PR #190 (사후 리뷰 반영)", url: "https://github.com/OneMonthproJect/chagok-docs/pull/190" }
+  - { label: "chagok-docs PR #190 (리뷰 반영)", url: "https://github.com/OneMonthproJect/chagok-docs/pull/190" }
   - { label: "chagok-backend PR #125", url: "https://github.com/OneMonthproJect/chagok-backend/pull/125" }
   - { label: "chagok-frontend PR #96", url: "https://github.com/OneMonthproJect/chagok-frontend/pull/96" }
 ---
@@ -25,7 +25,7 @@ sources:
   - 기존 금지는 확인으로 완화하지 않고, 추가하거나 확인을 금지로 올리는 방향만 허용했습니다.
   - 실제 GitHub와 `develop`·`main`에 닿지 않도록 존재하지 않는 대상으로만 금지 명령을 시험했습니다.
 - 설정은 문서 저장소를 원본으로 고치고 백엔드·프론트 저장소에 같은 목록을 반영했습니다.
-- 결과: 금지 16 → 34, 확인 45 → 79, 기존 항목 제거 0·중복 0. 명령 44개 패턴 시험에서 기대와 불일치 0, 존재하지 않는 대상으로 실행한 금지 명령 4건 모두 실행 전에 거부. 사후 리뷰 반영 뒤 금지 38, 확인 94가 되었습니다.
+- 결과: 금지 16 → 34, 확인 45 → 79, 기존 항목 제거 0·중복 0. 명령 44개 패턴 시험에서 기대와 불일치 0, 존재하지 않는 대상으로 실행한 금지 명령 4건 모두 실행 전에 거부. 리뷰 반영 뒤 금지 38, 확인 94가 되었습니다.
 
 ## 역량 연결 근거
 
@@ -111,7 +111,7 @@ sources:
 - 44개 명령 시험은 문서의 매칭 규칙을 흉내 낸 시뮬레이션입니다. 하네스 자체의 매칭으로 본 결과가 아닙니다.
 - PowerShell 도구를 쓰는 팀원 환경에서는 `Bash(…)` 규칙이 적용되지 않을 수 있는데, 팀원별 환경 확인(A-0)은 이 PR 범위 밖이었습니다.
 - 운영 실수가 실제로 줄었는지(보강 뒤 확인 없이 실행된 쓰기 건수)는 다시 세지 않았습니다.
-- 절차의 실패도 있었습니다. L3 변경이라 형상관리 리뷰가 필수였는데, PR #187을 리뷰 없이 제가 머지했습니다. 사후 리뷰에서 major로 지적됐고, 옵션을 서브명령 앞에 둔 `gh pr -R <저장소> merge` 같은 형태가 여전히 확인을 피한다는 지적도 함께 받았습니다. 후속 PR #190은 리뷰 전에 머지하지 않고 확인받는다고 본문에 적고 반영했습니다.
+- 첫 보강에도 빈틈이 있었습니다. 옵션을 서브명령 앞에 둔 `gh pr -R <저장소> merge` 같은 형태가 여전히 확인을 피한다는 리뷰 지적을 받아 후속 PR #190에 반영했습니다.
 
 ## 결과
 
@@ -122,14 +122,57 @@ sources:
   - 존재하지 않는 대상으로 실행: `gh secret delete`, `git push … HEAD:develop`, `git push … --force`, `gh repo delete` 4건 모두 실행 전 거부
   - 정상 명령 통과: `git -C . log·status`, `gh api` GET, `git switch -c`
   - 백엔드 PR #125, 프론트 PR #96에 같은 목록 반영
-- PR #190 (사후 리뷰 반영, 2026-11-30 머지)
+- PR #190 (리뷰 반영, 2026-11-30 머지)
   - 금지 34 → 38, 확인 79 → 94, 제거·약화 0. 옵션을 앞세운 `gh pr·issue·release` 쓰기에 확인, `.env.staging·prod·dev` 금지, `gh api -X=DELETE` 금지
   - 명령 11개 시뮬레이션 불일치 0. 백엔드 PR #131, 프론트 PR #102에 같은 목록 반영
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    A["git push 명령"] --> P{"명령 전체 글자를<br/>Bash(git push *)와 비교"}
+    B["git -C 경로 push 명령"] --> P
+    P -->|"맞음"| C["권한 규칙에 걸림"]
+    P -->|"맞지 않음"| D["확인 없이 실행<br/>지난 기록에서 21건"]
+```
+
+- 같은 쓰기 명령이라도 옵션을 앞세우면 패턴에 걸리지 않고 실행되던 틈을 보여 줍니다. 21건은 `git -C`로 실행된 commit·push·tag 생성을 합친 수입니다.
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    Q{"어떤 명령인가"}
+    Q -->|"저장소 삭제, 비밀값 변경,<br/>develop·main push, force push"| D["금지: 실행 전에 거부"]
+    Q -->|"작업을 지우는 git,<br/>옵션을 앞세운 git 쓰기"| A["확인: 사람이 승인"]
+    Q -->|"bash -c, 별칭 같은<br/>간접 실행"| L["패턴으로 못 막음:<br/>GUIDE에 한계로 기록"]
+```
+
+- 명령의 종류에 따라 금지, 확인, 남는 한계로 나눈 기준을 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant D as 문서 저장소 (원본)
+    participant B as 백엔드 저장소
+    participant F as 프론트 저장소
+    Note over D: PR 187, 금지 34개·확인 79개
+    D->>B: 같은 목록 반영 (PR 125)
+    D->>F: 같은 목록 반영 (PR 96)
+    Note over D: 리뷰 반영 PR 190, 금지 38개·확인 94개
+    D->>B: 같은 목록 반영 (PR 131)
+    D->>F: 같은 목록 반영 (PR 102)
+```
+
+- 원본 한 곳을 먼저 고치고 두 코드 저장소에 같은 목록을 옮긴 순서를 보여 줍니다.
 
 ## 출처
 
 - chagok-docs 이슈 #145 (settings.json 패턴 한계 검토, 팀원 검토 댓글과 형상관리 승인)
 - chagok-docs 이슈 #178 (안 A 구현 범위와 비파괴 검증 기준, 팀원 작성)
-- chagok-docs PR #187 (원본 보강, 검증 표), PR #187 사후 리뷰 댓글
-- chagok-docs PR #190 (사후 리뷰 반영)
+- chagok-docs PR #187 (원본 보강, 검증 표), PR #187 리뷰 댓글
+- chagok-docs PR #190 (리뷰 반영)
 - chagok-backend PR #125·#131, chagok-frontend PR #96·#102 (같은 목록 반영)

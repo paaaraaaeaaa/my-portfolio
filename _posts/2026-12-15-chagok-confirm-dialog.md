@@ -12,7 +12,7 @@ roles:
     items: [AI 에이전트 기반 개발]
 project_type: [구조 개선]
 portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과]
-tags: [문제 정의, 적정 설계, 유지보수성 확보, 트레이드오프]
+tags: [요구사항 구체화, 제약 기반 설계, 적정 설계, 유지보수성 확보, 트레이드오프]
 sources:
   - { label: "chagok-frontend 이슈 #133 (설계·유지보수 품질 2차, R13)", url: "https://github.com/OneMonthproJect/chagok-frontend/issues/133" }
   - { label: "chagok-frontend PR #173 (공용 ConfirmDialog, 6곳 통합)", url: "https://github.com/OneMonthproJect/chagok-frontend/pull/173" }
@@ -128,6 +128,38 @@ function close() {
 - 리뷰
   - 팀원 리뷰 결과는 blocker 0, major 0, minor 5였습니다. 지적 중 요청 중 × 차이, `onConfirm` 감싸기, 컴포넌트 명세 문서 정정을 반영한 뒤 승인됐습니다.
 - 같은 날 같은 이슈의 다른 항목(R14 날짜 표시 변환)도 같은 방식으로 정리했습니다. 화면마다 직접 박혀 있던 변환 5곳을 `dateDotText` 한 곳으로 모았고, 기존 시험은 그대로 통과했습니다(PR #172, +11/−13).
+
+## 포트폴리오 이미지
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    A["화면마다 있던 대화상자를 비교"] --> Q{"입력 칸이 있는 폼인가"}
+    Q -->|"예"| R["ResetPasswordDialog는<br/>옮기지 않음"]
+    Q -->|"아니요, 6곳"| S{"모든 화면이 같은 부분인가"}
+    S -->|"같음"| C["공용 ConfirmDialog<br/>틀, 처음 초점, 요청 중 잠금"]
+    S -->|"다름"| V["각 화면에 남김<br/>API 호출, 결과 안내,<br/>실패 시 닫을지, 재조회"]
+```
+
+- 무엇을 공용으로 빼고 무엇을 화면에 남겼는지, 어떤 대화상자를 대상에서 뺐는지 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+stateDiagram-v2
+    state "열림" as Open
+    state "요청 중 (버튼과 Esc 잠금)" as Busy
+    state "닫힘" as Closed
+    [*] --> Open
+    Open --> Closed: 돌아가기 또는 Esc
+    Open --> Busy: 확인 버튼, onConfirm 실행
+    Busy --> Open: false를 돌려줌
+    Busy --> Closed: 그 밖의 값으로 끝나거나 예외를 던짐
+    Closed --> [*]
+```
+
+- 화면마다 다르던 실패 시 동작을 `onConfirm`의 반환값 하나로 받는 공용 대화상자의 상태를 보여 줍니다.
 
 ## 출처
 

@@ -11,8 +11,8 @@ roles:
     main: 기술 판단
     items: [기술 판단, 요구사항 구체화와 범위 결정]
 project_type: [보안 강화, 신규 기능 개발]
-portfolio_items: [문제 분석, 의사 결정, 해결 방법, 회고]
-tags: [문제 정의, 제약 기반 설계, 트레이드오프, 적정 설계]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 해결 방법, 회고]
+tags: [문제 정의, 요구사항 구체화, 제약 기반 설계, 트레이드오프, 적정 설계]
 sources:
   - { label: "이슈 #9 본인인증·간편 로그인", url: "https://github.com/bukkeu/my-home-finish/issues/9" }
   - { label: "PR #213 구글·카카오 간편 로그인", url: "https://github.com/bukkeu/my-home-finish/pull/213" }
@@ -123,6 +123,57 @@ private OAuth2AuthorizationRequest customize(OAuth2AuthorizationRequest req, Htt
 | 16:17 | 후속 이슈 #232 생성 |
 | 16:41 | 만료된 재인증이 일반 로그인으로 새는 문제 수정 |
 | 21:31 | 가입 이메일 코드 방식으로 교체 |
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+sequenceDiagram
+    participant U as 브라우저
+    participant S as MoneyBeetle 서버
+    participant G as 구글
+    U->>S: 탈퇴 본인 확인 시작
+    S-->>U: 구글 로그인으로 이동
+    U->>G: 인증 요청
+    Note over G: 구글 로그인이 살아 있음
+    G-->>U: 아무것도 묻지 않고 돌려보냄
+    U->>S: 콜백
+    S-->>U: 본인 확인 통과
+```
+
+- 구글 로그인이 남은 브라우저에서 아무 확인 없이 탈퇴 본인 확인이 통과하던 순서를 보여 줍니다.
+
+### 의사 결정
+
+```mermaid
+flowchart LR
+    subgraph OLD["제공자 재로그인"]
+        A1["브라우저가 prompt를 제공자에게 보냄"] --> A2["제공자가 다시 묻거나 바로 돌려보냄"]
+        A2 --> A3["서버는 다시 물었는지 확인할 증거가 없음"]
+    end
+    subgraph NEW["가입 이메일 코드"]
+        B1["서버가 코드를 만들어 이메일로 보냄"] --> B2["사용자가 코드 입력"]
+        B2 --> B3["서버가 코드를 직접 검증"]
+    end
+    OLD -->|"이슈 232로 분리"| NEW
+```
+
+- 서버가 결과를 직접 검증할 수 있는지를 기준으로 본인 확인 방식을 바꾼 이유를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+flowchart TB
+    C["제공자 콜백"] --> H{"재인증을 시작한 상태가 있는가"}
+    H -->|"없음"| L["일반 간편 로그인"]
+    H -->|"있음 (시간과 무관)"| R{"completeReauth 판단"}
+    R -->|"유효하고 같은 계정"| O["본인 확인 통과"]
+    R -->|"제한 시간 지남"| X["OAUTH_SESSION_EXPIRED"]
+    R -->|"다른 계정"| M["OAUTH_REAUTH_MISMATCH"]
+```
+
+- 갈래를 고르는 질문과 만료 판단을 나눠, 만료된 재인증이 일반 로그인으로 새지 않게 한 구조를 보여 줍니다.
 
 ## 출처
 

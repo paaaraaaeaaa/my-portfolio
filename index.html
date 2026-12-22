@@ -219,7 +219,6 @@ home: true
     <section class="limits" aria-label="부족했던 점">
       <h3>부족했던 점</h3>
       <ul>{% for m in p.limits %}<li>{{ m | replace: ". ", ".<br>" }}</li>{% endfor %}</ul>
-      <a href="{{ '/posts/' | append: p.limits_post | append: '/' | relative_url }}">되돌아본 글</a>
     </section>
     <dl class="spec__rows">
       <div><dt>역할</dt><dd>{{ p.role }}<small>{{ p.team }}<br>{{ p.period }}</small></dd></div>

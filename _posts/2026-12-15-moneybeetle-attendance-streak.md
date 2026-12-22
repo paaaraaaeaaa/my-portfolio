@@ -11,8 +11,8 @@ roles:
     main: 요구사항 구체화와 범위 결정
     items: [요구사항 구체화와 범위 결정, 설계]
 project_type: [신규 기능 개발, 안정성 개선]
-portfolio_items: [문제 분석, 해결 방법, 검증 결과]
-tags: [문제 정의, 제약 기반 설계, 트레이드오프, 스펙 기반 구현]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과]
+tags: [문제 정의, 요구사항 구체화, 트레이드오프, 유지보수성 확보, 스펙 기반 구현]
 sources:
   - { label: "PR #141 출석 기록·연속 출석 캐시 지급", url: "https://github.com/bukkeu/my-home-finish/pull/141" }
   - { label: "PR #220 출석 경험치 10~50 XP", url: "https://github.com/bukkeu/my-home-finish/pull/220" }
@@ -150,6 +150,40 @@ rewardService.grantWithExpMultiplier(memberId, RewardRule.ATTENDANCE_DAILY,
   - 같은 날 두 번째 호출은 기록·지급 모두 하지 않음
   - 12일 연속이다 하루 빠지면 연속 1일·배수 1, 30일 쉬어도 1부터 (`AttendanceStreakResetTest`, 실제 `MemberService` 사용)
 - 측정 조건: PR #141은 처음에 `AttendanceServiceTest` 8건과 `MemberEntityTest` 출석 3건을 새로 만들었고, 두 PR 모두 `./gradlew test` 통과 뒤 병합했습니다. 실서버 확인은 하지 않았습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+sequenceDiagram
+    participant M as 회원
+    participant A as AttendanceService
+    participant R as RewardService
+    Note over R: 관리자가 보상 규칙을 꺼 둠
+    M->>A: 연속 5일째 출석
+    A->>A: 출석 기록과 연속 일수 저장
+    A->>R: 캐시 지급 요청
+    R-->>A: REWARD_RULE_NOT_FOUND 예외
+    Note over A: 같은 트랜잭션이라 출석 기록까지 되돌려짐
+```
+
+- 보상 규칙을 끈 것만으로 5일째 출석 기록이 사라지던 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+flowchart TB
+    S["출석 기록과 연속 일수 저장"] --> D{"연속 5일째 이상인가"}
+    D -->|"아니요"| E["캐시 지급 없음"]
+    D -->|"예"| Q{"캐시 규칙이 켜져 있는가"}
+    Q -->|"꺼짐"| K["지급만 건너뜀, 출석은 유지"]
+    Q -->|"켜짐"| G["출석 ID로 캐시 지급"]
+    G -->|"성공"| O["출석과 캐시 모두 저장"]
+    G -->|"실패"| X["출석까지 되돌리고 다음 접속에 재시도"]
+```
+
+- 캐시 지급에서 규칙이 꺼진 경우와 지급이 실패한 경우를 다른 결과로 나눈 판단을 보여 줍니다.
 
 ## 출처
 
