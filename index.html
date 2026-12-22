@@ -3,7 +3,7 @@ layout: default
 home: true
 ---
 {%- comment -%}
-  홈: 노트북 한 대가 첫 화면이다. 바탕화면 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
+  홈: 노트북 한 대가 첫 화면이다. 아래 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
   아래로 포트폴리오(큰 PDF 창) → 프로젝트(작은 썸네일 목록, 누르면 상세 창) → 기술 글 → 연락.
 {%- endcomment -%}
 {%- assign projs = site.data.projects | where_exp: "p", "p.other != true" -%}
@@ -17,7 +17,6 @@ home: true
       <div class="lt__screen">
         <div class="desk">
           <div class="desk__bar"><b>김예린</b><span class="desk__app">바탕화면</span><time class="desk__time"></time></div>
-          <div class="desk__area">
             <div class="icons">
               <button class="icon" type="button" data-app="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg><span>소개</span></button>
               {%- for p in projs %}
@@ -25,8 +24,8 @@ home: true
               {%- endfor %}
               <button class="icon" type="button" data-app="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M4 16h9M17 13l4 6M21 13l-4 6"/></svg><span>동시 예약</span></button>
               <button class="icon" type="button" data-app="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>기술 글</span></button>
-              <a class="icon" href="#deck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg><span>포트폴리오.pdf</span></a>
             </div>
+          <div class="desk__area">
             <section class="win win--memo" id="app-1" data-name="소개" aria-label="소개" tabindex="-1">
               <div class="win__bar"><span>소개</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
               <div class="win__body"><p>웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p><p>주로 Java, Spring Boot, MySQL을 씁니다.</p></div>
@@ -34,7 +33,7 @@ home: true
             {%- for p in projs %}{% assign no = forloop.index | plus: 1 %}
             <section class="win win--shot" id="app-{{ no }}" data-name="{{ p.name }}" aria-label="{{ p.name }}" tabindex="-1" hidden>
               <div class="win__bar"><span>{{ p.name }}</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
-              <img class="win__shot" src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy" draggable="false">
+              <img class="win__shot" src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" draggable="false">
               <div class="win__foot"><p>{{ p.tagline }}</p><button type="button" data-sheet="sheet-{{ forloop.index }}">자세히 보기</button></div>
             </section>
             {%- endfor %}
@@ -142,15 +141,15 @@ home: true
     <li class="item">
       <img src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy">
       <div><h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3><p>{{ p.tagline }}</p><p class="item__stack">{{ p.stack | join: ", " }}</p></div>
-      <p class="item__meta">{{ p.role | split: " (" | first }}<br>{{ p.period | split: " (" | first }}</p>
+      <p class="item__meta">{{ p.role | split: " (" | first }}<br>{{ p.period | split: " (" | first }}{% if p.talks %}<br><b>{% for t in p.talks %}{{ t.name }}{% unless forloop.last %} · {% endunless %}{% endfor %} 자료</b>{% endif %}</p>
     </li>
     {%- endfor %}
   </ul>
 </section>
 {%- for p in projs %}{% assign rel = site.posts | where: "project", p.key %}
-<dialog class="sheet" id="sheet-{{ forloop.index }}" aria-labelledby="sheet-{{ forloop.index }}-t">
+<dialog class="sheet tone-{{ p.tone }}" id="sheet-{{ forloop.index }}" aria-labelledby="sheet-{{ forloop.index }}-t">
   <div class="sheet__box spec">
-    <header class="spec__head"><h2 id="sheet-{{ forloop.index }}-t">{{ p.name }}</h2><p>{{ p.tagline }}</p><button class="sheet__x" type="button" aria-label="닫기">닫기</button></header>
+    <header class="spec__head"><img src="{{ p.icon | relative_url }}" alt="" width="48" height="48"><div><h2 id="sheet-{{ forloop.index }}-t">{{ p.name }}</h2><p>{{ p.tagline }}</p></div>{% if p.talks %}<a class="spec__jump" href="#talk-{{ p.tone }}">발표 자료</a>{% endif %}<button class="sheet__x" type="button" aria-label="닫기">닫기</button></header>
     <dl class="spec__nums">
       {%- for r in p.results limit: 3 %}
       <div><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd>{% if r.cond %}<dd class="spec__cond">{{ r.cond }}</dd>{% endif %}</div>
@@ -158,11 +157,31 @@ home: true
     </dl>
     <dl class="spec__rows">
       <div><dt>역할</dt><dd>{{ p.role }}<small>{{ p.team }}<br>{{ p.period }}</small></dd></div>
-      <div><dt>문제</dt><dd>{{ p.problem }}</dd></div>
-      <div><dt>한 일</dt><dd>{% if forloop.first %}<ul>{% for m in p.mine limit: 3 %}<li>{{ m }}</li>{% endfor %}</ul>{% if p.team_note %}<small>{{ p.team_note }}</small>{% endif %}{% else %}{{ p.mine | first }}{% endif %}</dd></div>
-      <div><dt>기술</dt><dd>{{ p.stack | join: ", " }}</dd></div>
+      <div class="spec__problem"><dt>문제</dt><dd>{{ p.problem }}</dd></div>
+      <div><dt>한 일</dt><dd><ol>{% for m in p.mine %}<li>{{ m }}</li>{% endfor %}</ol>{% if p.team_note %}<small>{{ p.team_note }}</small>{% endif %}</dd></div>
+      <div><dt>기술</dt><dd class="spec__stack">{% for s in p.stack %}<span>{{ s }}</span>{% endfor %}</dd></div>
       <div><dt>더 보기</dt><dd class="golinks">{% if rel.size > 0 %}<a href="{{ '/posts/' | relative_url }}?project={{ p.key | url_encode }}">기술 글 {{ rel.size }}편</a>{% endif %}{% for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</dd></div>
     </dl>
+    {%- if p.talks %}
+    <section class="talk" id="talk-{{ p.tone }}" aria-label="{{ p.name }} 발표 자료">
+      <div class="talk__top"><h3>발표 자료</h3>
+        {%- if p.talks.size > 1 %}<div class="talk__tabs">{% for t in p.talks %}<button type="button" data-talk="{{ t.dir }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ t.name }}</button>{% endfor %}</div>{% endif %}
+      </div>
+      {%- for t in p.talks %}
+      <div class="talk__deck" id="deck-{{ t.dir }}"{% unless forloop.first %} hidden{% endunless %}>
+        <div class="talk__strip" tabindex="0" role="region" aria-label="{{ t.name }} {{ t.pages }}쪽. 옆으로 넘겨 봅니다">
+          {%- for n in (1..t.pages) %}<img src="{{ '/assets/images/talks/' | relative_url }}{{ t.dir }}/{{ n | prepend: '0' | slice: -2, 2 }}.webp" alt="{{ t.name }} {{ n }}쪽" width="1600" height="900" loading="lazy" draggable="false">{% endfor -%}
+        </div>
+        <div class="talk__bar">
+          <p>{{ t.name }}<small>{{ t.desc }}</small></p>
+          {%- if t.mine %}<button class="talk__btn" type="button" data-go="{{ t.mine }}">내 담당 {{ t.mine }}쪽</button>{% endif %}
+          <button class="talk__btn" type="button" data-full>전체 화면</button>
+          <span class="talk__pager"><button class="talk__btn" type="button" data-move="-1" aria-label="이전 쪽" disabled>←</button><span aria-live="polite"><b>1</b> / {{ t.pages }}</span><button class="talk__btn" type="button" data-move="1" aria-label="다음 쪽">→</button></span>
+        </div>
+      </div>
+      {%- endfor %}
+    </section>
+    {%- endif %}
   </div>
 </dialog>
 {%- endfor %}
