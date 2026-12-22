@@ -1,0 +1,11 @@
+# 기술 글 큰 분류. 글 Front Matter의 project_type 값(types)을 보기 쉽게 묶는다. 한 글이 두 묶음에 들어갈 수 있다.
+- name: 안정성
+  types: [안정성 개선, 장애 대응]
+- name: 새 기능
+  types: [신규 기능 개발, 사용성 개선]
+- name: 보안
+  types: [보안 강화]
+- name: 구조·성능
+  types: [구조 개선, 성능 개선, 기술 전환]
+- name: 협업·개발 환경
+  types: [개발 조직 협업, 개발 시스템 개선, AI 업무 효율화]
