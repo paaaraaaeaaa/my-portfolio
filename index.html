@@ -3,7 +3,7 @@ layout: default
 home: true
 ---
 {%- comment -%}
-  홈: 노트북 한 대가 첫 화면이다. 왼쪽 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
+  홈: 노트북 한 대가 첫 화면이다. 아래 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
   아래로 포트폴리오(큰 PDF 창) → 프로젝트(바탕화면 위 창 모양 카드, 누르면 상세 창) → 기술 글 → 연락.
 {%- endcomment -%}
 {%- assign projs = site.data.projects | where_exp: "p", "p.other != true" -%}
@@ -142,15 +142,33 @@ home: true
 <dialog class="sheet tone-{{ p.tone }}" id="sheet-{{ forloop.index }}" aria-labelledby="sheet-{{ forloop.index }}-t">
   <div class="sheet__box spec">
     <header class="spec__head"><img src="{{ p.icon | relative_url }}" alt="" width="48" height="48"><div><h2 id="sheet-{{ forloop.index }}-t">{{ p.name }}</h2><p>{{ p.tagline }}</p></div>{% if p.talks %}<a class="spec__jump" href="#talk-{{ p.tone }}">발표 자료</a>{% endif %}<button class="sheet__x" type="button" aria-label="닫기">닫기</button></header>
+    <p class="spec__why">{{ p.why }}</p>
+    <ol class="spec__flow" aria-label="서비스 흐름">{% for f in p.flow %}<li>{{ f }}</li>{% endfor %}</ol>
     <dl class="spec__nums">
       {%- for r in p.results limit: 3 %}
       <div><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd>{% if r.cond %}<dd class="spec__cond">{{ r.cond }}</dd>{% endif %}</div>
       {%- endfor %}
     </dl>
+    {%- if p.deck %}
+    <p class="spec__deck"><button type="button" data-deck="{{ p.deck }}">이 결과의 과정은 포트폴리오 {{ p.deck }}쪽부터 보기</button>{% if p.team_note %}<small>{{ p.team_note }}</small>{% endif %}</p>
+    {%- endif %}
+    <section class="story" aria-label="더 자세한 이야기">
+      <h3>더 자세한 이야기</h3>
+      {%- for t in p.stories %}
+      <details>
+        <summary><b>{{ t.title }}</b><span>{{ t.result }}</span></summary>
+        <dl>
+          <div><dt>문제</dt><dd>{{ t.problem }}</dd></div>
+          <div><dt>내 판단</dt><dd>{{ t.choice }}</dd></div>
+          <div><dt>결과</dt><dd>{{ t.outcome }}</dd></div>
+        </dl>
+        <p class="golinks">{% for k in t.posts %}{% assign k_url = '/posts/' | append: k | append: '/' %}{% assign sp = site.posts | where: "url", k_url | first %}<a href="{{ sp.url | relative_url }}">{{ sp.title }}</a>{% endfor %}{% if t.link %}<a href="{{ t.link.url }}" target="_blank" rel="noopener">{{ t.link.label }}</a>{% endif %}</p>
+      </details>
+      {%- endfor %}
+    </section>
     <dl class="spec__rows">
+      <div><dt>부족했던 점</dt><dd><ul>{% for m in p.limits %}<li>{{ m }}</li>{% endfor %}</ul><a href="{{ '/posts/' | append: p.limits_post | append: '/' | relative_url }}">되돌아본 글</a></dd></div>
       <div><dt>역할</dt><dd>{{ p.role }}<small>{{ p.team }}<br>{{ p.period }}</small></dd></div>
-      <div class="spec__problem"><dt>문제</dt><dd>{{ p.problem }}</dd></div>
-      <div><dt>한 일</dt><dd><ol>{% for m in p.mine %}<li>{{ m }}</li>{% endfor %}</ol>{% if p.team_note %}<small>{{ p.team_note }}</small>{% endif %}</dd></div>
       <div><dt>기술</dt><dd class="spec__stack">{% for s in p.stack %}<span>{{ s }}</span>{% endfor %}</dd></div>
       <div><dt>더 보기</dt><dd class="golinks">{% if rel.size > 0 %}<a href="{{ '/posts/' | relative_url }}?project={{ p.key | url_encode }}">기술 글 {{ rel.size }}편</a>{% endif %}{% for l in p.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</dd></div>
     </dl>
