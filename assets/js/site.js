@@ -33,7 +33,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   var sec = document.querySelector('.posts-sec');   // 전체 글 페이지(/posts/)에만 있다
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
-  var rows = all('.post-row').sort(function (a, b) { return (a.dataset.pick || 99) - (b.dataset.pick || 99); }), tabs = all('.tab'), roleBtns = all('.role--btn');
+  var rows = all('.post-row').sort(function (a, b) { return (a.dataset.pick || 99) - (b.dataset.pick || 99); }), tabs = all('.tab[data-type]'), roleBtns = all('.role--btn');
   var search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
   rows.forEach(function (r) { r.parentNode.appendChild(r); });   // 대표 글이 앞
   // 처음에는 대표 글(data-pick)만 보인다. 분류·직군·프로젝트·검색을 쓰거나 더 보기를 누르면 전체에서 찾는다
@@ -42,6 +42,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
   var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
   if (!projs.some(function (b) { return b.dataset.project === proj; })) proj = '';
+  search.value = new URLSearchParams(location.search).get('q') || '';   // 글 맨 위 표에서 유형·항목·태그를 누르면 ?q=값 으로 온다
   function markProj() { projs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.project === proj); }); }
   projs.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -52,7 +53,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
     var q = search.value.trim().toLowerCase();
-    var base = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && r.querySelector('.post-row__title').textContent.toLowerCase().indexOf(q) !== -1; });
+    var base = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && (r.querySelector('.post-row__title').textContent + ' ' + r.dataset.keys).toLowerCase().indexOf(q) !== -1; });
     var withRoles = function (list, rs) { return list.filter(function (r) { return rs.every(function (x) { return has(r, 'roles', x); }); }); };
     var withType = function (list, t) { return t ? list.filter(function (r) { return has(r, 'types', t); }) : list; };
     var picks = type === null && !roles.length && !proj && !q;
@@ -99,6 +100,29 @@ if (self !== top) document.addEventListener('click', function (e) {
   search.addEventListener('input', reset);
   more.addEventListener('click', function () { type = ''; reset(); sec.scrollIntoView({ block: 'start' }); });
   markProj(); apply();
+
+  // 푼 문제 ↔ 역량 보기. 고른 기준은 주소(?by=skill&role=직군)에 남기고, 글의 역량 링크는 #역량 자리로 바로 온다
+  var gos = all('.views button'), views = all('.view'), sTabs = all('.tab[data-skillrole]'), panels = all('.skills');
+  function skill(role) {
+    sTabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.skillrole === role); });
+    panels.forEach(function (p) { p.hidden = p.dataset.skills !== role; });
+  }
+  function view(by, role, write) {
+    gos.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.go === by); });
+    views.forEach(function (v) { v.hidden = v.dataset.view !== by; });
+    count.hidden = by === 'skill';
+    if (by === 'skill') skill(role);
+    if (write) history.replaceState(null, '', location.pathname + (by === 'skill' ? '?by=skill&role=' + encodeURIComponent(role) : proj ? '?project=' + encodeURIComponent(proj) : ''));
+  }
+  var q = new URLSearchParams(location.search), at = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  var first = q.get('role');
+  if (!panels.some(function (p) { return p.dataset.skills === first; })) first = '백엔드 역량';
+  var target = at && at.closest('.skills');
+  if (target) first = target.dataset.skills;
+  gos.forEach(function (b) { b.addEventListener('click', function () { view(b.dataset.go, first, true); }); });
+  sTabs.forEach(function (t) { t.addEventListener('click', function () { first = t.dataset.skillrole; view('skill', first, true); }); });
+  if (target || q.get('by') === 'skill') view('skill', first);
+  if (target) at.scrollIntoView();
 })();
 
 // 글 본문: 소제목 역할의 짧은 항목 표시, 오른쪽 목차, mermaid 그림

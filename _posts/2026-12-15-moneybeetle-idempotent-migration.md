@@ -11,8 +11,8 @@ roles:
     main: 설계
     items: [설계, 기술 판단]
 project_type: [안정성 개선, 개발 시스템 개선]
-portfolio_items: [문제 분석, 해결 방법, 해결 과정, 검증 결과]
-tags: [제약 기반 설계, 지속 가능성, 유지보수성 확보]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법, 해결 과정, 검증 결과]
+tags: [문제 정의, 제약 기반 설계, 트레이드오프, 지속 가능성, 유지보수성 확보]
 sources:
   - { label: "저장소 sql/migration 폴더", url: "https://github.com/bukkeu/my-home-finish/tree/dev/moneybeetle/src/main/resources/sql/migration" }
   - { label: "커밋 1d5496fb 용어 시드를 번호 대신 이름으로 연결", url: "https://github.com/bukkeu/my-home-finish/commit/1d5496fb" }
@@ -133,6 +133,56 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 - 수치는 저장소의 `git log`와 파일 내용을 세어 얻은 값입니다. 실행 실패 건수 같은 운영 수치는 없습니다.
 - 함께 만든 인덱스의 조회 시간 변화(알림 목록 15.4ms → 0.08ms 등)는 인덱스 점검 글에서 다루므로 이 글의 결과로 쓰지 않았습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    subgraph BEFORE["번호로 이을 때"]
+        A1["시드: 1번 복리"] --> A2["다른 용어가 1번을 이미 사용"]
+        A2 --> A3["복리는 빠지고 일정은 엉뚱한 용어를 가리킴"]
+    end
+    subgraph AFTER["이름으로 이을 때"]
+        B1["시드: 번호 없이 복리"] --> B2["이름으로 실제 번호를 찾음"]
+        B2 --> B3["일정이 복리를 가리킴"]
+    end
+    BEFORE --> AFTER
+```
+
+- 팀원 DB의 번호가 제각각일 때 고정 번호 시드가 틀리는 이유와 이름으로 이은 결과를 보여 줍니다.
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    Q{"이미 있는 것이 원하는 상태와 다른가"} -->|"같음"| K["아무것도 하지 않음"]
+    Q -->|"다름"| T{"무엇이 다른가"}
+    T -->|"인덱스 정의"| I["지우고 새 정의로 생성"]
+    T -->|"확정된 레벨 정책"| L["UNIQUE 위반으로 실행 중단"]
+    T -->|"관리자가 고칠 수 있는 보상 규칙"| R["덮어쓰지 않고 건너뜀"]
+```
+
+- 같은 "다르면"이라도 대상의 성격에 따라 다시 만들기, 멈추기, 건너뛰기로 나눈 기준을 보여 줍니다.
+
+### 검증 결과
+
+```mermaid
+sequenceDiagram
+    participant M as 인덱스 마이그레이션
+    participant DB as 로컬 MySQL
+    Note over M,DB: 첫 번째 실행
+    M->>DB: 인덱스 정의 확인
+    DB-->>M: 원하는 정의와 다름
+    M->>DB: 새 정의로 변경
+    Note over M,DB: 두 번째 실행
+    M->>DB: 인덱스 정의 확인
+    DB-->>M: 원하는 정의와 같음
+    M->>DB: SELECT 1 (변화 없음)
+```
+
+- 인덱스 마이그레이션을 두 번 실행했을 때 첫 번째만 정의가 바뀐 결과를 보여 줍니다(PR #283).
 
 ## 출처
 

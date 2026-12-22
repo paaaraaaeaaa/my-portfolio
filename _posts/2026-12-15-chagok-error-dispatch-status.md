@@ -13,9 +13,9 @@ roles:
   - name: 프로덕트 매니저 역량
     main: 개발 협업과 출시 관리
     items: [개발 협업과 출시 관리]
-project_type: [안정성 개선, 보안 강화]
-portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과]
-tags: [문제 정의, 제약 기반 설계, 적정 설계, 스펙 기반 구현]
+project_type: [안정성 개선]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 해결 방법, 검증 결과]
+tags: [문제 정의, 요구사항 구체화, 제약 기반 설계, 유지보수성 확보, 스펙 기반 구현]
 sources:
   - { label: "chagok-backend 이슈 #17", url: "https://github.com/OneMonthproJect/chagok-backend/issues/17" }
   - { label: "chagok-backend PR #124", url: "https://github.com/OneMonthproJect/chagok-backend/pull/124" }
@@ -37,7 +37,7 @@ sources:
 
 - 백엔드 역량
   - 주 역량은 API와 서버 기능 개발입니다. 400·401·403·404·406·5xx가 어떤 경로로 들어와도 API 명세 08의 공통 응답 모양과 같은 상태→코드 규칙(`forHttpStatus` 하나)으로 나가게 만든 부분입니다. 명세에 빠져 있던 406과 컨테이너 오류 규칙은 문서 PR로 먼저 채우고 코드를 맞췄습니다.
-  - 테스트와 품질은 MockMvc로는 볼 수 없는 "컨테이너가 `/error`로 넘기는 경로"를 `RANDOM_PORT` 테스트로 재현하고, 고친 줄을 일부러 지워 테스트가 실패하는지 확인한 부분입니다. 사후 리뷰에서 "경로 조건을 빼도 실패하는 테스트가 없다"는 빈틈을 받아 후속 PR로 채웠습니다.
+  - 테스트와 품질은 MockMvc로는 볼 수 없는 "컨테이너가 `/error`로 넘기는 경로"를 `RANDOM_PORT` 테스트로 재현하고, 고친 줄을 일부러 지워 테스트가 실패하는지 확인한 부분입니다. 리뷰에서 "경로 조건을 빼도 실패하는 테스트가 없다"는 빈틈을 받아 후속 PR로 채웠습니다.
 - 프로덕트 엔지니어 역량
   - 주 역량은 설계입니다. 예외 처리기와 `/error` 컨트롤러에 따로 있을 수 있던 상태→코드 판단을 `forHttpStatus` 하나로 모으고, 보안 설정의 예외는 "ERROR 디스패치 + `/error` 경로" 두 조건으로 경계를 그어 오류 페이지가 늘어도 자동으로 열리지 않게 한 부분입니다. 되돌리기 범위(설정 한 줄과 클래스 1개)도 이 경계 안에 들어옵니다.
 - 프로덕트 매니저 역량
@@ -130,10 +130,53 @@ private static RequestMatcher errorDispatchOfErrorPath() {
   - `ErrorDispatchSecurityTest` 5건. 허용 매처에서 경로 조건을 빼면 `errorDispatchToOtherPathIsNotPermitted`가 실패하는 것을 확인했습니다(PR #162).
   - 측정 조건: 로컬 테스트 DB(`chagok_test`)에서 `./gradlew build dbTest`. PR #130 기준 838건, develop 10커밋 병합 뒤 861건, 실패·건너뜀 0. CI는 build·db-test 통과.
 
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant W as 보안 방화벽
+    participant T as 서블릿 컨테이너
+    participant S as 보안 설정
+    C->>W: GET /api//vehicles
+    W->>T: 400으로 거부
+    T->>S: /error로 ERROR 디스패치
+    Note over S: 토큰 필터를 건너뛰어 익명이 됨
+    S-->>C: denyAll에 걸려 401
+```
+
+- 방화벽이 낸 400이 `/error`를 거치면서 401로 바뀌던 순서를 보여 줍니다.
+
+### 해결 과정
+
+```mermaid
+flowchart LR
+    A["PR 124<br/>예외 처리기 수정<br/>보안 설정은 미룸"] --> B["PR 130<br/>실제 컨테이너에서 재현<br/>ERROR 디스패치 허용"]
+    B --> C["리뷰<br/>경로 조건을 지키는<br/>테스트가 없음"]
+    C --> D["PR 162<br/>경로 조건을 빼면<br/>실패하는 테스트 추가"]
+```
+
+- 보안 설정을 재현 근거가 생긴 뒤에 열고, 리뷰에서 나온 테스트 빈틈을 후속 PR로 채운 순서를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+flowchart TB
+    Q1{"ERROR 디스패치인가"} -->|"예"| Q2{"경로가 /error인가"}
+    Q1 -->|"아니요, /error 직접 호출"| D["기본 거부 denyAll<br/>익명 401, 인증 403"]
+    Q2 -->|"아니요"| N["허용하지 않음"]
+    Q2 -->|"예"| E["ErrorDispatchController"]
+    E --> H["forHttpStatus 규칙으로<br/>공통 응답 JSON"]
+```
+
+- 두 조건을 모두 만족한 요청만 열고, `/error` 직접 호출은 계속 막는 판단 순서를 보여 줍니다.
+
 ## 출처
 
 - 차곡 backend 이슈 #17 (재현 3건, 기대 결과, 팀원 작성)
 - 차곡 backend PR #124 (예외 처리기 쪽 수정, 보안 설정을 미룬 이유)
 - 차곡 backend PR #130 (ERROR 디스패치 허용, `ErrorDispatchDbTest`, 838 → 861건, 리뷰 댓글)
-- 차곡 backend PR #162 (사후 리뷰 후속, 경로 조건 테스트)
+- 차곡 backend PR #162 (리뷰 후속, 경로 조건 테스트)
 - 차곡 docs PR #186 (08 0.3 406·`ResponseStatusException` 규칙), PR #191 (06 5장·CONVENTIONS 8장·08 0.3 한 줄)

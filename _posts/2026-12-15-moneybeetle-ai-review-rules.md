@@ -12,7 +12,7 @@ roles:
     items: [AI 에이전트 기반 개발, 직군 간 협업과 소통]
 project_type: [개발 시스템 개선, 개발 조직 협업]
 portfolio_items: [문제 분석, 의사 결정, 해결 방법, 회고]
-tags: [문제 정의, 의사결정 합의, 지속 가능성, 유지보수성 확보]
+tags: [문제 정의, 요구사항 구체화, 제약 기반 설계, 지속 가능성, 유지보수성 확보]
 sources:
   - { label: "PR #88 CodeRabbit AI 리뷰 규칙 추가", url: "https://github.com/bukkeu/my-home-finish/pull/88" }
   - { label: "PR #89 루트 CLAUDE.md 추가", url: "https://github.com/bukkeu/my-home-finish/pull/89" }
@@ -115,6 +115,57 @@ flowchart TD
 
 - 수치는 모두 저장소를 GitHub API로 읽어 센 값이고, 규칙 도입 전과 비교한 값이 아닙니다.
 - 규칙이 실제로 작동한 예: 레벨 시스템 PR(#126)에서 CodeRabbit이 [필수]로 짚은 "음수 레벨업 캐시 거부", "기존 DB에도 정책 설치"를 반영하고, 반영하지 않은 항목(운영 설정 연동)은 이유와 후속 담당을 답글로 남긴 뒤 `@coderabbitai full review`로 다시 리뷰받았습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    subgraph BEFORE["규칙이 없을 때"]
+        A1["CodeRabbit 코멘트"] --> A2["답 없이 Resolve해도 됨"]
+        A1 --> A3["[필수]가 달려도 병합을 막는 기준 없음"]
+        A1 --> A4["AI 코딩 도구가 따를 기준 없음"]
+    end
+    subgraph AFTER["규칙을 정한 뒤"]
+        B1["CodeRabbit 코멘트"] --> B2["반영, 이유 설명, 질문 중 하나로 답함"]
+        B2 --> B3["승인과 병합은 사람이 함"]
+    end
+    BEFORE --> AFTER
+```
+
+- AI 코멘트의 끝과 사람의 몫이 비어 있던 상태가 규칙으로 채워진 전후를 보여 줍니다.
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    R["코멘트 처리 규칙과 병합 조건"] --> G["Git 규칙"]
+    R --> T["PR 템플릿 체크 항목"]
+    R --> C["루트 CLAUDE.md"]
+    G --> P1["사람이 규칙을 확인할 때"]
+    T --> P2["사람이 PR을 올릴 때"]
+    C --> P3["AI 코딩 도구가 작업할 때"]
+    C -.->|"충돌하면 docs/가 우선"| G
+```
+
+- 읽는 쪽이 셋이라 같은 규칙을 세 곳에 넣고, 어긋날 때의 기준은 문서 하나로 둔 결정을 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant R as CodeRabbit
+    participant P as PR 126
+    participant A as 작성자
+    R->>P: [필수] 음수 레벨업 캐시 거부, 기존 DB에도 정책 설치
+    A->>P: 두 지적을 코드에 반영
+    A->>P: 반영하지 않은 항목은 이유와 후속 담당을 답글로 남김
+    A->>P: 전체 리뷰 다시 요청
+    R->>P: 다시 리뷰
+```
+
+- 레벨 시스템 PR에서 코멘트를 반영과 이유 설명으로 나눠 답하고 다시 리뷰받은 순서를 보여 줍니다.
 
 ## 출처
 

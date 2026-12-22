@@ -1,0 +1,5 @@
+{%- comment -%} 역량으로 보기의 글 한 줄. include.post, include.item(지금 묶음의 역량은 이어진 역량에서 뺀다) {%- endcomment -%}
+{%- assign proj = site.data.projects | where: "key", include.post.project | first -%}
+{%- assign linked = "" | split: "" -%}
+{%- for r in include.post.roles %}{% for i in r.items %}{% unless i == include.item or linked contains i %}{% assign linked = linked | push: i %}{% endunless %}{% endfor %}{% endfor -%}
+<li><a href="{{ include.post.url | relative_url }}">{% if proj.icon %}<img src="{{ proj.icon | relative_url }}" alt="{{ proj.name }}" width="24" height="24">{% else %}<svg viewBox="0 0 24 24" role="img" aria-label="{{ include.post.project }}"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}<span><b>{{ include.post.title }}</b>{% if linked.size > 0 %}<small>{{ linked | join: " · " }}</small>{% endif %}</span></a></li>

@@ -6,13 +6,13 @@ period: "2026.09 ~ 2026.11"
 roles:
   - name: 백엔드 역량
     main: API와 서버 기능 개발
-    items: [API와 서버 기능 개발, 데이터 모델링과 DB]
+    items: [API와 서버 기능 개발, 데이터 모델링과 DB, 트레이드오프와 기술 선택]
   - name: 프로덕트 엔지니어 역량
     main: 배포와 운영
     items: [배포와 운영, 요구사항 구체화와 범위 결정]
-project_type: [보안 강화, 안정성 개선]
-portfolio_items: [문제 분석, 의사 결정, 해결 방법, 회고]
-tags: [문제 정의, 제약 기반 설계, 트레이드오프, 적정 설계]
+project_type: [보안 강화]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법]
+tags: [요구사항 구체화, 제약 기반 설계, 트레이드오프]
 sources:
   - { label: "p:nder PR #14 (보안 진단 반영)", url: "https://github.com/team-hello-pj/pinder/pull/14" }
   - { label: "커밋 3f0a081 (로그인 시도 제한·초대 토큰 강화)", url: "https://github.com/team-hello-pj/pinder/commit/3f0a081" }
@@ -33,6 +33,7 @@ sources:
 - 백엔드 역량
   - 주 역량은 API와 서버 기능 개발입니다. 로그인 API(`/api/auth/login`)에 IP·계정 두 키의 시도 제한, 429 응답, 성공 시 계정 카운터 초기화, 더미 bcrypt 비교와 단일 실패 메시지를 넣은 부분입니다.
   - 데이터 모델링과 DB는 서버리스 인스턴스가 메모리를 공유하지 않아 카운터를 `rate_limits`(key 기본키, count, window_start) 테이블 한 행에 두고, 한 번의 `INSERT ... ON CONFLICT DO UPDATE`로 증가와 구간 초기화를 함께 처리한 부분입니다. 초대 토큰 만료 컬럼 두 개를 더한 것도 여기에 듭니다.
+  - 트레이드오프와 기술 선택은 카운터 오류 때 로그인을 멈추지 않는 fail-open을 고르고, 그동안 방어가 꺼지는 것과 고정 구간 경계에서 한도의 두 배까지 들어올 수 있는 한계를 함께 적은 부분입니다.
 - 프로덕트 엔지니어 역량
   - 주 역량은 배포와 운영입니다. 스키마가 바뀌는 PR이라 "배포 전에 `db:push`를 먼저" 실행해야 한다는 순서를 PR에 적고, 카운터 테이블이 없거나 DB가 불안정할 때 서비스가 멈추지 않도록 fail-open으로 둔 부분입니다.
   - 요구사항 구체화와 범위 결정은 진단의 "시도 제한·잠금" 권고를 15분·10회·30회 같은 값으로 바꾸고, 기존 초대 링크 전부 무효·비로그인 사용자의 지도·AI 사용 불가라는 영향을 PR에 밝힌 부분입니다.
@@ -136,6 +137,65 @@ await resetRateLimit(accountKey);
   - PR #14 전체 줄 수(285줄 추가·19,890줄 삭제)는 같은 PR의 `legacy/` 폴더 삭제 커밋 `2aef8b9`가 대부분입니다.
 - 같은 PR에서 유료 프록시 4종(chat, route-generate, route-adjust, kakao)에 로그인 필수와 사용자별 호출 한도를 붙였습니다. 이 글은 로그인 쪽만 다룹니다.
 - 확인: lint·typecheck·build 통과. 실제 호출 테스트와 진단 재실행은 하지 않았습니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    A["강사님 보안 진단<br/>로그인과 초대 항목"] --> B["15번 연속 오답에도<br/>잠금, 지연, 429 없음"]
+    A --> C["없는 계정과 비밀번호 오류의<br/>메시지가 다름"]
+    A --> D["초대 토큰이 짧고<br/>만료와 폐기가 없음"]
+    B --> E["계정과 IP별<br/>시도 제한"]
+    C --> F["실패 메시지 통일<br/>더미 bcrypt 비교"]
+    D --> G["192비트 토큰<br/>14일 만료, 제작자 폐기"]
+```
+
+진단에서 나온 지적 세 가지가 PR #14의 어떤 수정으로 이어졌는지 보여 줍니다.
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    subgraph S1["메모리 카운터"]
+        A1["인스턴스 1"] --> M1["자기 메모리에서 셈"]
+        A2["인스턴스 2"] --> M2["자기 메모리에서 셈"]
+    end
+    subgraph S2["선택한 방식: DB 카운터"]
+        B1["인스턴스 1"] --> D["rate_limits<br/>key마다 한 행"]
+        B2["인스턴스 2"] --> D
+    end
+```
+
+서버리스 인스턴스끼리 메모리를 공유하지 않아 횟수를 DB 한 행에 모은 이유를 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant U as 사용자
+    participant L as 로그인 API
+    participant R as rate_limits
+    participant D as users
+    U->>L: 아이디와 비밀번호
+    L->>R: IP와 계정 횟수를 각각 1 증가
+    R-->>L: 현재 횟수와 남은 시간
+    alt 계정 10회 또는 IP 30회 초과
+        L-->>U: 429와 Retry-After
+    else 한도 이내
+        L->>D: 계정 조회
+        L->>L: bcrypt 비교, 없는 계정은 더미 해시
+        alt 실패
+            L-->>U: 401과 같은 메시지 하나
+        else 성공
+            L->>R: 계정 횟수만 초기화
+            L-->>U: 세션 쿠키 발급
+        end
+    end
+```
+
+로그인 요청 하나가 시도 제한, 비밀번호 비교, 응답을 거치는 순서를 보여 줍니다.
 
 ## 출처
 

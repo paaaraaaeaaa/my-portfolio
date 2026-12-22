@@ -8,11 +8,27 @@ layout: default
       <p class="article__back"><a href="{{ '/posts/' | relative_url }}">← 기술 글</a></p>
       {% if page.project %}<p class="article__proj">{% if proj.icon %}<img src="{{ proj.icon | relative_url }}" alt="" width="28" height="28">{% endif %}<b>{{ page.project }}</b>{% if page.period %}<span>{{ page.period }}</span>{% endif %}</p>{% endif %}
       <h1 class="article__title">{{ page.title }}</h1>
-      <p class="meta">{% if page.project_type %}<span>{{ page.project_type | join: ", " }}</span>{% endif %}{% for r in page.roles %}<span>{{ r.name | remove: " 역량" }}, {{ r.main }}</span>{% endfor %}</p>
+      {% if page.roles %}<dl class="used" aria-label="글 분류">
+        {%- for r in page.roles %}<div><dt>{{ r.name | remove: " 역량" }}</dt><dd>{% for i in r.items %}<a class="role{% if i == r.main %} role--main{% endif %}" href="{{ '/posts/' | relative_url }}?by=skill#{{ r.name | append: '-' | append: i | slugify }}">{{ i }}</a>{% endfor %}</dd></div>{% endfor %}
+        <div><dt>프로젝트 유형</dt><dd>{% for t in page.project_type %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
+        <div><dt>포트폴리오 항목</dt><dd>{% for t in page.portfolio_items %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
+        <div><dt>문제해결 태그</dt><dd>{% for t in page.tags %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
+      </dl>{% endif %}
     </header>
     {% if page.cover %}<img class="article__cover" src="{{ page.cover | relative_url }}" alt="">{% endif %}
     <div class="article__body">{{ content }}</div>
-    {% if page.tags.size > 0 %}<p class="tags">{% for t in page.tags %}<span>#{{ t }}</span>{% endfor %}</p>{% endif %}
+    {%- comment -%} 같은 세부 역량을 가장 많이 함께 쓴 글 3편. 겹친 수를 앞에 붙여 정렬한다 {%- endcomment %}
+    {%- capture keys %}{% for r in page.roles %}{% for i in r.items %}|{{ r.name }}/{{ i }}{% endfor %}{% endfor %}|{% endcapture %}
+    {%- assign near = "" | split: "" %}
+    {%- for p in site.posts %}{% if p.url != page.url %}{% assign n = 10 %}{% assign same = "" | split: "" %}
+    {%- for r in p.roles %}{% for i in r.items %}{% capture k %}|{{ r.name }}/{{ i }}|{% endcapture %}{% if keys contains k %}{% assign n = n | plus: 1 %}{% unless same contains i %}{% assign same = same | push: i %}{% endunless %}{% endif %}{% endfor %}{% endfor %}
+    {%- if n > 10 %}{% assign names = same | join: " · " %}{% capture row %}{{ n }}~{{ p.url }}~{{ p.title }}~{{ names }}{% endcapture %}{% assign near = near | push: row %}{% endif %}{% endif %}{% endfor %}
+    {%- assign near = near | sort | reverse %}{% if near.size > 0 %}
+    <nav class="article__more" aria-label="역량으로 이어지는 글">
+      <h2>역량으로 이어지는 글</h2>
+      <ul>{% for row in near limit: 3 %}{% assign c = row | split: "~" %}<li><a href="{{ c[1] | relative_url }}">{{ c[2] }}<small>{{ c[3] }}</small></a></li>{% endfor %}</ul>
+    </nav>
+    {%- endif %}
     {%- assign mine = site.posts | where: "project", page.project %}{% if mine.size > 1 %}
     <nav class="article__more" aria-label="{{ page.project }}의 다른 글">
       <h2>{{ page.project }}의 다른 글</h2>

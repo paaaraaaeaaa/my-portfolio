@@ -6,13 +6,13 @@ period: "2026.11.06 ~ 2026.11.12"
 roles:
   - name: 백엔드 역량
     main: 정확성이 중요한 도메인 로직
-    items: [정확성이 중요한 도메인 로직, 데이터 모델링과 DB]
+    items: [정확성이 중요한 도메인 로직, 데이터 모델링과 DB, 아키텍처 설계, 트레이드오프와 기술 선택, 테스트와 품질]
   - name: 프로덕트 엔지니어 역량
     main: 설계
     items: [설계, 기술 판단]
 project_type: [신규 기능 개발, 안정성 개선]
-portfolio_items: [문제 분석, 해결 방법, 검증 결과]
-tags: [문제 정의, 제약 기반 설계, 트레이드오프, 유지보수성 확보]
+portfolio_items: [문제 분석, 시스템 구성, 의사 결정, 해결 방법, 검증 결과]
+tags: [문제 정의, 제약 기반 설계, 트레이드오프, 유지보수성 확보, 스펙 기반 구현]
 sources:
   - { label: "PR #99 보상 창구 1차 (Entity·UNIQUE·내역 조회)", url: "https://github.com/bukkeu/my-home-finish/pull/99" }
   - { label: "PR #116 보상 창구 2차 (지급·사용·잔액)", url: "https://github.com/bukkeu/my-home-finish/pull/116" }
@@ -32,6 +32,9 @@ sources:
 - 백엔드 역량
   - 주 역량은 정확성이 중요한 도메인 로직입니다. 돈처럼 쓰이는 가상 캐시를 주는 `RewardService.grant`에서, 규칙 값이 바뀌어도 "한 활동에 한 번"이 지켜지도록 판단 기준을 지급량에서 이력 존재로 옮긴 부분입니다.
   - 데이터 모델링과 DB는 이력 테이블을 INSERT만 하는 원장으로 두고 UNIQUE 키를 걸어 둔 설계, 그리고 MySQL 기본 격리 수준(REPEATABLE READ)의 스냅샷 때문에 중복 확인을 잠금 조회로 바꾼 부분입니다.
+  - 아키텍처 설계는 캐시·경험치 변경을 `RewardService` 한 창구로 모으고 잔액 변경은 `MemberService`에만 두어, 이번 두 수정이 호출하는 도메인의 코드에 번지지 않게 한 부분입니다.
+  - 트레이드오프와 기술 선택은 갭 잠금으로 삽입이 잠깐 기다릴 수 있는 비용을 받아들이고, UNIQUE 키만으로 막는 대신 "이미 받았다"는 정상 응답을 돌려주기로 한 부분입니다.
+  - 테스트와 품질은 규칙 값이 바뀐 두 방향의 재지급과 잠금 조회 사용 여부를 테스트로 고정한 부분입니다.
 - 프로덕트 엔지니어 역량
   - 주 역량은 설계입니다. 퀴즈·모의투자·청약처럼 여러 팀원 도메인에 흩어질 수 있던 캐시·경험치 변경을 `RewardService` 한 창구(`grant`, `spendCash`, `getBalance`)로 모으고, 1차 PR에서 시그니처를 먼저 공개해 다른 담당자가 구현 전부터 호출 코드를 쓰게 한 부분입니다. 회원 잔액 변경은 `member` 도메인의 `MemberService`에만 두어 경계를 나눴습니다.
   - 기술 판단은 리뷰 도구의 사전 점검이 "회원 도메인에 잔액을 바꾸는 다른 경로가 있다"고 경고했을 때, 호출처가 `RewardService` 하나뿐임을 `grep`으로 확인하고 경계를 지키는 쪽을 택해 구조를 유지한 부분입니다.
@@ -123,6 +126,79 @@ if (alreadyGranted) {
 | 2차 구현 후 | 75개 통과 | 16개 |
 | 이력 기준 판단 (`087bdfe6`) | 77개 통과 | 18개 |
 | 잠금 조회 (`a9067220`) | 80개 통과 | - |
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart TB
+    subgraph S1["수정 전: 지금 지급량으로 판단"]
+        A1["경험치를 이미 받은 강의<br/>규칙이 캐시만 주도록 바뀜"] --> B1{"지금 경험치<br/>지급량이 0보다 큰가"}
+        B1 -->|"아니요"| C1["경험치 이력 조회를 건너뜀"]
+        C1 --> D1["캐시를 다시 지급"]
+    end
+    subgraph S2["수정 후: 이력 존재로 판단"]
+        A2["같은 강의, 같은 규칙 변경"] --> B2{"이 활동의<br/>이력이 있는가"}
+        B2 -->|"있음"| C2["alreadyGranted 반환<br/>다시 지급하지 않음"]
+    end
+```
+
+관리자가 규칙 값을 바꿨을 때 같은 활동이 수정 전후에 어떻게 다르게 판단되는지 보여 줍니다.
+
+### 시스템 구성
+
+```mermaid
+erDiagram
+    member ||--o{ cash_history : "캐시 내역"
+    member ||--o{ exp_history : "경험치 내역"
+    reward_rule |o--o{ cash_history : "적용한 규칙"
+    reward_rule |o--o{ exp_history : "적용한 규칙"
+    cash_history {
+        bigint cash_history_id PK
+        bigint member_id FK "UNIQUE 묶음 1"
+        varchar source_type "UNIQUE 묶음 2"
+        bigint source_id "UNIQUE 묶음 3"
+        bigint reward_rule_id FK
+        bigint amount
+        bigint balance_after
+    }
+    exp_history {
+        bigint exp_history_id PK
+        bigint member_id FK "UNIQUE 묶음 1"
+        varchar source_type "UNIQUE 묶음 2"
+        bigint source_id "UNIQUE 묶음 3"
+        bigint reward_rule_id FK
+        int amount
+        int exp_after
+    }
+```
+
+두 이력 테이블이 회원, 활동 종류, 원인 ID 세 칼럼을 묶은 UNIQUE 키로 이중 기록을 막는 구조를 보여 줍니다(주요 칼럼만 표시).
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant Q as 호출하는 도메인
+    participant R as RewardService
+    participant M as MemberService
+    participant D as 이력 테이블
+    Q->>R: grant(회원, 규칙, 원인 ID)
+    R->>M: lockBalance로 회원 행 잠금
+    M-->>R: 현재 잔액
+    R->>D: 같은 활동의 이력을 잠금 조회
+    alt 이력이 있음
+        R-->>Q: alreadyGranted
+    else 이력이 없음
+        R->>M: addReward로 캐시와 경험치 변경
+        R->>D: 이력 INSERT
+        Note over D: UNIQUE 키가 마지막 방어선
+        R-->>Q: 지급 결과
+    end
+```
+
+회원 행 잠금, 이력 잠금 조회, UNIQUE 키가 한 번의 지급 안에서 어떤 순서로 쓰이는지 보여 줍니다.
 
 ## 출처
 

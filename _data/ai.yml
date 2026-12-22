@@ -9,7 +9,7 @@ steps:
   - { who: "나", title: "계획부터 확인", text: "AI가 계획을 보고하면 확인한 뒤 구현을 맡겼습니다. PR 44개 중 28개에 확인 기록이 있습니다." }
   - { who: "리뷰 에이전트", ai: true, title: "PR 33개를 먼저 점검", text: "예약을 바꿀 때 버전 번호가 틀릴 수 있다는 지적을 받고 저장 방식을 바꿨습니다.", pr: 61, url: "https://github.com/OneMonthproJect/chagok-backend/pull/61" }
   - { who: "나 + AI", title: "테스트로 증명", text: "10시 예약이 1시로 보이는 오류는, 고치기 전에 실패하고 고친 뒤 통과하는 테스트로 확인했습니다.", pr: 67, url: "https://github.com/OneMonthproJect/chagok-backend/pull/67" }
-  - { who: "팀원", title: "AI가 놓친 2건 발견", text: "예약 잠금 PR은 병합한 뒤 팀원 리뷰에서 문제가 더 나왔습니다. AI 점검만으로는 부족했습니다.", pr: 159, url: "https://github.com/OneMonthproJect/chagok-backend/pull/159" }
+  - { who: "팀원", title: "AI가 놓친 2건 발견", text: "예약 잠금 PR은 팀원 리뷰에서 문제가 더 나왔습니다. AI 점검만으로는 부족했습니다.", pr: 159, url: "https://github.com/OneMonthproJect/chagok-backend/pull/159" }
 cases:
   - tone: moneybeetle
     title: "AI 리뷰가 제안한 수정, 꺼 보고 확인하기"

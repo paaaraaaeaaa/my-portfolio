@@ -6,13 +6,13 @@ period: "2026.11.22 ~ 2026.12.10"
 roles:
   - name: 백엔드 역량
     main: 테스트와 품질
-    items: [테스트와 품질, 배포와 인프라 운영, 문제 정의와 해결 주도]
+    items: [테스트와 품질, 배포와 인프라 운영, 문제 정의와 해결 주도, 트레이드오프와 기술 선택]
   - name: 프로덕트 엔지니어 역량
     main: 배포와 운영
     items: [배포와 운영, 테스트와 품질 평가]
 project_type: [안정성 개선, 개발 시스템 개선]
-portfolio_items: [문제 분석, 해결 과정, 해결 방법, 검증 결과]
-tags: [문제 정의, 제약 기반 설계, 지속 가능성, 유지보수성 확보]
+portfolio_items: [문제 분석, 의사 결정, 해결 과정, 해결 방법, 검증 결과]
+tags: [문제 정의, 트레이드오프, 지속 가능성, 유지보수성 확보]
 sources:
   - { label: "chagok-backend 이슈 #65", url: "https://github.com/OneMonthproJect/chagok-backend/issues/65" }
   - { label: "chagok-backend PR #67", url: "https://github.com/OneMonthproJect/chagok-backend/pull/67" }
@@ -34,6 +34,7 @@ sources:
   - 주 역량은 테스트와 품질입니다. 개발자 PC에서는 절대 실패하지 않는 버그를 잡으려고 테스트가 실패할 수 있는 조건(UTC JVM)을 일부러 만들고, 다른 수정이 그 조건을 지웠을 때 `tzTest`로 따로 떼어 CI에서 매번 UTC 조건이 확인되게 한 부분입니다.
   - 배포와 인프라 운영은 시간대를 실행 옵션(`-Duser.timezone`)이 아니라 코드로 고정해, CI·Docker·팀원 PC처럼 실행 환경이 달라도 같은 기준이 되게 한 부분입니다.
   - 문제 정의와 해결 주도는 "설정 세 곳이 모두 서울인데 왜 9시간이 밀리나"를 쓰던 DB를 건드리지 않는 임시 MySQL에서 JVM 시간대만 바꿔 가며 원인을 하나로 좁히고, 이슈(#65)를 직접 열어 증상·원인·할 일을 정리한 부분입니다.
+  - 트레이드오프와 기술 선택은 `main`과 `static` 블록, 실행 옵션과 코드 고정을 비교해 고르고, JVM 전체에 영향이 가는 점은 단일 서비스이고 모든 시각이 서울 기준이라 받아들인 부분입니다.
 - 프로덕트 엔지니어 역량
   - 주 역량은 배포와 운영입니다. 처음 의심한 원인(Hibernate·드라이버 설정)이 이미 서울인 상태에서 재현돼 틀렸음을 확인하고 실제 원인(JVM 기본 시간대)으로 다시 정의한 뒤, 이미 UTC로 돌던 환경에 저장된 데이터는 반영 전에 확인하라는 주의를 남기고, 같은 사고를 막는 장치(`tzTest`)를 빌드에 넣은 부분입니다.
   - 테스트와 품질 평가는 "한국 시간 PC에서는 수정이 없어도 통과한다"는 판정의 빈틈을 알고, 수정을 빼면 실패하는 조건에서 돌려 테스트 자체가 결함을 잡는지 확인한 부분입니다.
@@ -140,6 +141,54 @@ tasks.register('tzTest', Test) {
 | 운영 코드 변경 | — | 1곳 |
 
 - 측정 조건: 로컬 임시 MySQL 8(서버 UTC), PR #67 브랜치 기준. CI에서는 PR #122 이후 `dbTest`가 끝나면 `tzTest`가 UTC JVM으로 이어서 돕니다.
+
+## 포트폴리오 이미지
+
+### 문제 분석
+
+```mermaid
+flowchart LR
+    S["시드 SQL로 넣은 예약 10시"] --> J{"JVM 기본 시간대"}
+    J -->|"Asia/Seoul (팀원 PC)"| K["10시로 읽힘"]
+    J -->|"UTC (CI)"| U["01시로 읽힘"]
+    C["Clock, Hibernate, JDBC URL은 이미 Asia/Seoul"] -.->|"두 경우 모두 같음"| J
+```
+
+- 다른 시간 설정이 모두 서울이어도 JVM 기본 시간대에 따라 같은 예약이 다르게 읽혔다는 것을 보여 줍니다.
+
+### 해결 과정
+
+```mermaid
+stateDiagram-v2
+    state "UTC에서만 9시간 어긋남" as A
+    state "JVM 시간대를 서울로 고정하고 테스트로 감시" as B
+    state "수정이 빠져도 시간대 테스트가 항상 통과" as C
+    state "시간대 테스트만 UTC JVM에서 실행" as D
+    [*] --> A
+    A --> B: PR 67 static 블록과 재발 방지 테스트
+    B --> C: 팀원 PR 115 테스트 JVM을 서울로 시작
+    C --> D: PR 122 tzTest 분리
+    D --> [*]
+```
+
+- 한 번 고친 뒤 재발 방지 테스트가 힘을 잃었다가 `tzTest`로 다시 살아난 과정을 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+flowchart TB
+    subgraph DB["dbTest (서울 JVM)"]
+        T1["시간대 테스트를 뺀 DB 테스트"]
+    end
+    subgraph TZ["tzTest (UTC JVM)"]
+        T2["JvmTimeZoneDbTest"] --> Q{"static 블록이 있는가"}
+        Q -->|"있음"| OK["통과"]
+        Q -->|"없음"| NG["실패"]
+    end
+    DB -->|"끝나면 이어서 실행"| TZ
+```
+
+- 시간대 테스트만 UTC JVM으로 떼어, 수정이 빠지면 실패하도록 한 빌드 구성을 보여 줍니다.
 
 ## 출처
 

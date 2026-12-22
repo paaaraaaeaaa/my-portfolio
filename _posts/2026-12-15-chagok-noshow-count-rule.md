@@ -15,7 +15,7 @@ roles:
     items: [웹 화면과 기능 개발, 테스트와 검증]
 project_type: [신규 기능 개발]
 portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과]
-tags: [요구사항 구체화, 의사결정 합의, 스펙 기반 구현, 제약 기반 설계]
+tags: [요구사항 구체화, 의사결정 합의, 스펙 기반 구현, 제약 기반 설계, 적정 설계]
 sources:
   - { label: "chagok-backend 이슈 #208", url: "https://github.com/OneMonthproJect/chagok-backend/issues/208" }
   - { label: "chagok-backend PR #214 (노쇼 횟수 집계)", url: "https://github.com/OneMonthproJect/chagok-backend/pull/214" }
@@ -50,7 +50,7 @@ sources:
 - 차곡은 1~5인 정비소용 예약 CRM입니다. 노쇼가 잦은 고객을 예약 받을 때나 예약 패널에서 알아보게 해 전날 확인 연락 같은 판단을 돕는 기능(P2-B2a)이 기능 동결 직전에 들어왔습니다.
 - 이슈에는 기준이 비어 있었습니다. 단위는 "고객(또는 차량 — 계약에서 단위 확정)", 기간은 "최근 N개월(후보 12)"이었습니다.
 - 데이터 모양도 걸렸습니다. 예약 표에는 `customer_id`가 없고 `vehicle_id`만 있어서, 고객 단위로 세려면 그 고객의 차량을 모아 세야 했습니다.
-- 일정 제약이 컸습니다. 동결(12-04 18:00)까지 약 28시간인데 원래 담당 팀원에게 약 33시간 분량이 몰려 있어, PM으로서 이 기능(BE·FE)을 제가 맡도록 담당을 조정했습니다. 못 끝내면 이 기능이 가장 먼저 제외되는 상태였습니다.
+- 일정 제약이 컸습니다. 동결(당시 예정은 12-04 18:00)까지 약 28시간인데 원래 담당 팀원에게 약 33시간 분량이 몰려 있어, PM으로서 이 기능(BE·FE)을 제가 맡도록 담당을 조정했습니다. 못 끝내면 이 기능이 가장 먼저 제외되는 상태였습니다.
 
 ## 재사용할 수 있는 문제해결 방식
 
@@ -141,6 +141,45 @@ export function noShowText(count: number | null | undefined): string | null {
   - `npm run lint` 통과, `npm test` 126개 파일 1,360개 통과, `npm run build`(tsc + vite) 통과
   - 새 테스트: 문구 함수(1회 이상·0·필드 없음), 고객 정보 카드, 예약 패널
 - 두 PR 모두 2026-12-03에 머지됐고, BE·FE를 함께 띄워 확인한 뒤 이슈를 닫았습니다.
+
+## 포트폴리오 이미지
+
+### 의사 결정
+
+```mermaid
+flowchart TB
+    R["예약 한 건"] --> A{"같은 정비소에서<br/>그 고객의 차량인가"}
+    A -->|"예, 비활성 차량 포함"| B{"상태가 NO_SHOW인가"}
+    B -->|"예"| C{"예약 시각이 오늘 − 12개월<br/>날짜의 00:00 이후인가"}
+    C -->|"예, 당일 포함"| Y["노쇼 1회로 셈"]
+    A -->|"아니요"| N["세지 않음"]
+    B -->|"아니요"| N
+    C -->|"아니요, 전날까지"| N
+```
+
+- 비어 있던 단위, 센 대상, 기간을 계약에서 정한 뒤 예약 한 건을 세는 기준을 보여 줍니다.
+
+### 해결 방법
+
+```mermaid
+sequenceDiagram
+    participant P as 예약 상세 패널
+    participant S as API 17 응답 조립
+    participant C as CustomerReader
+    participant R as ReservationReader
+    participant DB as 예약 테이블
+    P->>S: 예약 상세 요청
+    S->>C: 고객의 차량 조회
+    C-->>S: 차량 id 묶음
+    S->>R: countRecentNoShows
+    R->>DB: 조건에 맞는 예약 개수 쿼리 1회
+    DB-->>R: 개수
+    R-->>S: 노쇼 횟수
+    S-->>P: customer 블록에 횟수 포함
+    Note over P: 1 이상일 때만 문구 표시
+```
+
+- 횟수는 서버에서만 세고, 화면은 받은 값을 그대로 보여 주는 흐름입니다.
 
 ## 출처
 

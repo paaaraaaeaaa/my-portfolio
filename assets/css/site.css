@@ -118,6 +118,40 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
   .posts-sec__head .search { max-width: none; }
 }
 
+/* 기술 글: 보는 기준(푼 문제 / 역량) */
+.view[hidden], .skills[hidden] { display: none; }
+.views { display: inline-flex; gap: 2px; margin-bottom: var(--s-5); padding: 3px; border-radius: var(--r-sm); background: var(--c-surface-2); }
+.views button { min-height: 2.25rem; padding: 0 var(--s-4); border: 0; border-radius: 6px; background: none; color: var(--c-text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.views button:hover { color: var(--c-text); }
+.views button[aria-pressed="true"] { background: var(--c-bg); color: var(--c-text); font-weight: var(--fw-medium); }
+/* 역량으로 보기: 왼쪽 역량 이름, 오른쪽 글. 글 아래 작은 글씨는 이어진 역량 */
+.skill { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--s-6); padding: var(--s-5) 0; border-bottom: 1px solid var(--c-line); scroll-margin-top: 80px; }
+.skill:target .skill__name { color: var(--c-signal); }
+.skill__name { margin: var(--s-2) 0 0; font-size: var(--fs-md); line-height: 1.5; word-break: keep-all; }
+.skill__name span { display: block; font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--c-text-3); }
+.skill__list { margin: 0; padding: 0; list-style: none; }
+.skill__list a { display: flex; gap: var(--s-3); padding: var(--s-2) 0; text-decoration: none; word-break: keep-all; }
+.skill__list a:hover b { color: var(--c-signal); }
+.skill__list :is(img, svg) { flex: none; width: 24px; height: 24px; margin-top: 2px; border-radius: 6px; object-fit: contain; background: var(--lt-icon); box-shadow: 0 0 0 1px var(--c-line); }
+.skill__list svg { padding: 4px; fill: none; stroke: var(--lt-icon-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.skill__list b { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1.6; }
+.skill__list small, .article__more small { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.6; color: var(--c-text-3); }
+.skill__more summary { width: fit-content; padding: var(--s-2) 0; font-size: var(--fs-xs); color: var(--c-text-2); cursor: pointer; }
+.skill__more summary:hover { color: var(--c-text); }
+/* 글 머리: 이 글에 쓴 역량. 누르면 같은 역량의 글로 간다 */
+.used { display: grid; gap: var(--s-2); margin: var(--s-5) 0 0; }
+.used div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; }
+.used dt { font-size: var(--fs-xs); color: var(--c-text-3); }
+.used dd { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0; }
+.used .role { text-decoration: none; }
+.used .role:hover, .role--main { border-color: var(--c-line-strong); color: var(--c-text); }
+.role--main { font-weight: var(--fw-medium); }
+@media (max-width: 800px) {
+  .skill { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  .used div { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-2); }
+  .skill__name span { display: inline; margin-left: var(--s-1); }
+}
+
 /* 목록 */
 .search { width: 100%; max-width: 240px; height: 2.5rem; font: inherit; font-size: var(--fs-xs); color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 0 var(--s-3); }
 .search:focus { border-color: var(--c-signal); outline: none; }

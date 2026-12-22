@@ -11,8 +11,8 @@ roles:
     main: 설계
     items: [설계, 요구사항 구체화와 범위 결정]
 project_type: [신규 기능 개발]
-portfolio_items: [문제 분석, 해결 방법, 검증 결과]
-tags: [요구사항 구체화, 스펙 기반 구현, 유지보수성 확보]
+portfolio_items: [문제 분석, 의사 결정, 해결 방법, 검증 결과]
+tags: [요구사항 구체화, 스펙 기반 구현, 유지보수성 확보, 적정 설계]
 sources:
   - { label: "chagok-backend PR #82 (동의 고객 차량 목록 계약)", url: "https://github.com/OneMonthproJect/chagok-backend/pull/82" }
   - { label: "chagok-backend PR #83 (재점검 대상 목록 API 14)", url: "https://github.com/OneMonthproJect/chagok-backend/pull/83" }
@@ -130,6 +130,38 @@ public TargetListResponse getTargets(long shopId) {
   - PR 전 리뷰 에이전트가 다른 정비소 격리 테스트가 시드의 다른 정비소 기록을 잘못 읽는 문제(blocker 1)를 찾아 CI 전에 고쳤습니다.
 - 동의 고객 차량 목록 계약(PR #82): 동의 필터·여러 차량·정렬·격리·빈 목록 DB 테스트 2개 추가, CI db-test 123건 실패 0
 - 홈 요약(PR #85): 시드 기준 오늘 연락할 고객 5명, 그중 한 고객에게 예약을 등록하면 5명 → 4명이 되는 것을 `HomeSeedHttpDbTest`로 확인, CI db-test 148건 실패 0
+
+## 포트폴리오 이미지
+
+### 해결 방법
+
+```mermaid
+flowchart LR
+    A["customer.api<br/>동의 고객의 차량"] --> T["대상 목록 서비스"]
+    B["cycle<br/>항목 상태 판정"] --> T
+    C["reservation.api<br/>유효 예약"] --> T
+    T --> L["재점검 대상 목록<br/>API 14"]
+    T --> H["홈 숫자<br/>API 04"]
+    B --> P["예약 상세 패널<br/>API 17"]
+```
+
+- 조건마다 판단하는 곳을 하나씩 두고, 홈 숫자는 목록 서비스를 다시 쓰는 구조를 보여 줍니다.
+
+### 검증 결과
+
+```mermaid
+sequenceDiagram
+    participant T as 시드 HTTP 테스트
+    participant H as 홈 요약 API 04
+    participant R as 예약 등록
+    T->>H: 오늘 연락할 고객 조회
+    H-->>T: 5명
+    T->>R: 그중 한 고객에게 예약 등록
+    T->>H: 다시 조회
+    H-->>T: 4명
+```
+
+- 예약이 생긴 고객이 홈 숫자에서 바로 빠지는지 `HomeSeedHttpDbTest`로 확인한 순서를 보여 줍니다.
 
 ## 출처
 
