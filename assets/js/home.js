@@ -1,4 +1,4 @@
-// 홈 노트북: 바탕화면 아이콘을 누르면 창이 뜬다. 창은 끌어서 옮기고, x나 Esc로 닫는다. 노트북이 보일 때는 실제 키보드 1~6으로도 열리고, 누른 키가 그림 키보드에서도 눌린다
+// 홈 노트북: 도크 아이콘을 누르면 창이 뜬다. 창은 끌어서 옮기고, x나 Esc로 닫는다. 노트북이 보일 때는 실제 키보드 1~6으로도 열리고, 누른 키가 그림 키보드에서도 눌린다
 (function () {
   var lt = document.querySelector('.lt'), area = lt.querySelector('.desk__area');
   var icons = [].slice.call(lt.querySelectorAll('[data-app]')), wins = [].slice.call(lt.querySelectorAll('.win'));
@@ -10,6 +10,7 @@
   function sync() {
     var f = front();
     appName.textContent = f ? f.dataset.name : '바탕화면';
+    wins.forEach(function (w) { iconOf(w).setAttribute('aria-expanded', !w.hidden); });
   }
   function raise(w) { if (front() !== w || !w.style.zIndex) w.style.zIndex = ++top; sync(); }
   function open(w) {
@@ -38,7 +39,9 @@
     });
     ['pointerup', 'pointercancel'].forEach(function (n) { bar.addEventListener(n, function () { from = null; }); });
   });
-  sync();
+  // 첫 화면: 넓으면 차곡 화면 위에 소개 창을 겹쳐 둔다. 휴대폰은 소개 창 하나만
+  if (!small.matches) document.getElementById('app-2').hidden = false;
+  raise(document.getElementById('app-1'));
 
   // 동시 예약 시뮬레이션. 먼저 잠금을 얻은 쪽만 저장되고, 기다린 쪽은 겹침으로 거절된다(순서는 매번 무작위)
   var svg = lt.querySelector('.flow__svg'), go = lt.querySelector('.race__go'), msg = lt.querySelector('.race__msg');
@@ -93,5 +96,42 @@
   });
   [].forEach.call(document.querySelectorAll('.sheet'), function (d) {
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.sheet__x')) d.close(); });   // 바깥이나 닫기
+  });
+})();
+
+// 발표 자료: 쪽 그림 줄을 옆으로 넘긴다. 버튼·화살표 키는 쪽 번호를 바로 바꾸고, 손으로 밀면 멈춘 뒤 스크롤 위치에서 읽는다
+(function () {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(document.querySelectorAll('.talk'), function (talk) {
+    var tabs = [].slice.call(talk.querySelectorAll('[data-talk]'));
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-pressed', o === t); document.getElementById('deck-' + o.dataset.talk).hidden = o !== t; });
+      });
+    });
+    [].forEach.call(talk.querySelectorAll('.talk__deck'), function (deck) {
+      var strip = deck.querySelector('.talk__strip'), n = strip.children.length, cur = 0;
+      var num = deck.querySelector('.talk__pager b'), prev = deck.querySelector('[data-move="-1"]'), next = deck.querySelector('[data-move="1"]'), full = deck.querySelector('[data-full]');
+      var wait;
+      function paint(k) { cur = k; num.textContent = k + 1; prev.disabled = k === 0; next.disabled = k === n - 1; }
+      function go(k, jump) { paint(Math.max(0, Math.min(n - 1, k))); strip.scrollTo({ left: cur * strip.clientWidth, behavior: calm || jump ? 'auto' : 'smooth' }); }
+      strip.addEventListener('scroll', function () {
+        clearTimeout(wait);
+        wait = setTimeout(function () { if (strip.clientWidth) paint(Math.round(strip.scrollLeft / strip.clientWidth)); }, 150);
+      }, { passive: true });
+      // 전체 화면으로 너비가 바뀌어도 보던 쪽에 머문다
+      new ResizeObserver(function () { go(cur, true); }).observe(strip);
+      deck.addEventListener('click', function (e) {
+        var d = (e.target.closest('button') || { dataset: {} }).dataset;
+        if (d.move) go(cur + Number(d.move));
+        else if (d.go) go(d.go - 1, true);
+      });
+      deck.addEventListener('keydown', function (e) {
+        var k = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (k) { e.preventDefault(); go(cur + k); }
+      });
+      if (!deck.requestFullscreen) full.hidden = true;
+      else full.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else deck.requestFullscreen().catch(function () {}); });
+    });
   });
 })();
