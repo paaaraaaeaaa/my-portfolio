@@ -172,17 +172,3 @@
   io.observe(document.querySelector('.intro'));
   Object.keys(links).forEach(function (id) { io.observe(document.getElementById(id)); });
 })();
-
-// 기술 글 창: 왼쪽에서 고른 묶음의 글만 보인다
-(function () {
-  var nb = document.querySelector('.nb'), all = nb.querySelector('.nb__all a');
-  nb.querySelector('.nb__side').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    nb.querySelectorAll('.nb__side button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    nb.querySelectorAll('.nb__main ul').forEach(function (u) { u.hidden = u.dataset.list !== b.dataset.list; });
-    var n = b.querySelector('b'), name = b.firstChild.textContent;
-    all.href = all.pathname + (n ? '?type=' + encodeURIComponent(name) : '');
-    all.textContent = (n ? name + ' ' + n.textContent : '기술 글 ' + all.dataset.all) + '편 모두 보기';
-  });
-})();

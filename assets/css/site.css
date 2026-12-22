@@ -9,7 +9,7 @@ a { color: inherit; }
 
 /* 상단바: 블로그와 뼈대는 같고(왼쪽 기호+이름, 오른쪽 메뉴) "./" 대신 앱 아이콘, 밑줄 대신 눌린 면으로 지금 구역을 알린다 */
 .bar { position: sticky; top: 0; z-index: 10; background: var(--lt-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--c-line); }
-.bar__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; max-width: calc(1240px + 2 * var(--s-5)); margin: 0 auto; padding: 0 var(--s-5); }
+.bar__inner { display: flex; align-items: center; justify-content: space-between; height: 56px; max-width: 1080px; margin: 0 auto; padding: 0 var(--s-5); }
 .bar svg { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bar__logo { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-bold); text-decoration: none; white-space: nowrap; }
 .bar__logo svg { width: 1.45em; height: 1.45em; color: var(--c-signal); }

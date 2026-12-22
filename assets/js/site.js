@@ -35,11 +35,10 @@ if (self !== top) document.addEventListener('click', function (e) {
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
   var rows = all('.post-row'), tabs = all('.tab'), roleBtns = all('.role--btn');
   var search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var type = new URLSearchParams(location.search).get('type') || '', roles = [], page = 0, PER = 8;
+  var type = '', roles = [], page = 0, PER = 8;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
   var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
-  if (!tabs.some(function (t) { return t.dataset.type === type; })) type = '';   // 홈의 "안정성 N편 모두 보기"는 ?type=묶음 으로 온다
   if (!projs.some(function (b) { return b.dataset.project === proj; })) proj = '';
   function markProj() { projs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.project === proj); }); }
   projs.forEach(function (b) {
@@ -142,28 +141,26 @@ if (self !== top) document.addEventListener('click', function (e) {
   var pv = document.querySelector('.pv');
   if (!pv) return;
   var $ = function (s) { return pv.querySelector(s); }, allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
-  var main = $('.pv__main'), screenBox = $('.pv__screen'), thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
-  var pages = allOf('.pv__thumb'), toc = allOf('[data-page]'), n = pages.length, i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
+  var main = $('.pv__main'), screenBox = $('.pv__screen'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
+  var toc = allOf('[data-page]'), n = Number(main.dataset.pages), first = main.getAttribute('src'), i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function src(k) { return first.replace('p01.', 'p' + ('0' + (k + 1)).slice(-2) + '.'); }
   // k쪽 그림을 받아 둔다. 다 받은 뒤에 바꿔 끼워야 빈 칸이 번쩍이지 않는다. 실패해도 넘어가고, 그때는 브라우저가 다시 받는다
-  function load(k) { var m = new Image(); m.src = pages[k].dataset.src; return m.decode().catch(function () {}); }
+  function load(k) { var m = new Image(); m.src = src(k); return m.decode().catch(function () {}); }
   function mark(list, on) { list.forEach(function (b) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
   function show(k) {
     if (k < 0 || k >= n || k === i) return;
-    var dir = k > i ? 1 : -1, on = pages[k];
+    var dir = k > i ? 1 : -1;
     i = k;
     allOf('.pv__cur').forEach(function (c) { c.textContent = k + 1; });
     allOf('[data-step="-1"]').forEach(function (b) { b.disabled = k === 0; });
     allOf('[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
-    pages.forEach(function (t) { t.classList.toggle('is-on', t === on); });
-    mark(pages, on);
     // 목차: 시작 쪽이 지금 쪽보다 크지 않은 마지막 항목
     mark(toc, toc.filter(function (b) { return b.dataset.page <= k + 1; }).pop());
-    thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
     load(k).then(function () {
       if (i !== k) return;
-      main.src = on.dataset.src;
+      main.src = src(k);
       if (zoom.open) drawZoom();
       if (!calm) main.animate([{ opacity: 0, transform: 'translateX(' + dir * 5 + '%)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
       if (k + 1 < n) load(k + 1);
@@ -173,7 +170,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   // 크게 보기: 100% = 창에 맞춤, 그 위는 창 너비의 배수. 창 안에서 스크롤로 옮겨 본다
   function drawZoom() {
     var s = SCALES[zi];
-    zoomImg.src = pages[i].dataset.src;
+    zoomImg.src = src(i);
     zoomImg.style.width = s > 1 ? s * 100 + '%' : '';
     view.classList.toggle('is-zoomed', s > 1);
     $('.pv__zv').textContent = s * 100 + '%';
@@ -187,7 +184,6 @@ if (self !== top) document.addEventListener('click', function (e) {
     var d = b.dataset;
     if (d.step) show(i + Number(d.step));
     else if (d.page) show(d.page - 1);
-    else if (d.src) show(pages.indexOf(b));
     else if (d.z) setZoom(Number(d.z));
     else if (d.open === 'zoom') { zi = 0; zoom.showModal(); drawZoom(); }
     else if (d.open === 'full') {

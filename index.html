@@ -85,7 +85,7 @@ home: true
 </section>
 
 {%- comment -%}
-  포트폴리오: 이 사이트에서 가장 중요한 구역이라 노트북 바로 아래에 둔다. PDF 앱 창 모양이고, 왼쪽 목차는 _data/deck.yml, 쪽 그림(assets/images/deck)은 scripts/render_deck.py가 PDF로 만든다
+  포트폴리오: 이 사이트에서 가장 중요한 구역이라 노트북 바로 아래에 둔다. PDF 앱 창 모양이고, 위쪽 장 버튼은 _data/deck.yml, 쪽 그림(assets/images/deck)은 scripts/render_deck.py가 PDF로 만든다
 {%- endcomment %}
 {%- assign pages = site.static_files | where_exp: "f", "f.path contains '/assets/images/deck/p'" | sort: "path" %}{% assign ver = site.time | date: "%s" %}
 <section class="deck" id="deck">
@@ -93,7 +93,7 @@ home: true
   <p class="deck__desc">차곡과 MoneyBeetle에서 문제를 찾고, 고치고, 검증한 기록입니다.</p>
   <div class="pv" tabindex="-1" role="region" aria-label="김예린 포트폴리오. 왼쪽·오른쪽 화살표로 넘깁니다">
     <div class="pv__bar">
-      <span class="pv__name">포트폴리오</span>
+      <nav class="pv__toc" aria-label="포트폴리오 목차">{% for c in site.data.deck %}<button type="button" data-page="{{ c.page }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ c.name }}</button>{% endfor %}</nav>
       <span class="pv__pager">
         <button class="pv__btn" type="button" data-step="-1" aria-label="이전 쪽" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
         <span class="pv__count" aria-live="polite"><b class="pv__cur">1</b> / {{ pages.size }}</span>
@@ -103,23 +103,8 @@ home: true
         <button class="pv__tool" type="button" data-open="zoom">크게 보기</button>
       </span>
     </div>
-    <nav class="pv__toc" aria-label="포트폴리오 목차">
-      {%- for g in site.data.deck %}
-      <h3>{{ g.name }}</h3>
-      <ul>
-        {%- for c in g.items %}
-        <li><button type="button" data-page="{{ c.page }}"{% if c.page == 1 %} aria-current="true"{% endif %}><span>{{ c.title }}</span>{% if c.result %}<b>{{ c.result }}</b>{% endif %}</button></li>
-        {%- endfor %}
-      </ul>
-      {%- endfor %}
-    </nav>
     <div class="pv__screen">
-      <button class="pv__zoomin" type="button" data-open="zoom" aria-label="크게 보기"><img class="pv__main" src="{{ pages.first.path | relative_url }}?v={{ ver }}" alt="" width="2160" height="1215" draggable="false"></button>
-    </div>
-    <div class="pv__thumbs" role="group" aria-label="쪽 목록">
-      {%- for f in pages %}
-      <button class="pv__thumb{% if forloop.first %} is-on{% endif %}" type="button" data-src="{{ f.path | relative_url }}?v={{ ver }}" aria-label="{{ forloop.index }}쪽"{% if forloop.first %} aria-current="true"{% endif %}><img src="{{ f.path | replace: '/deck/p', '/deck/t' | relative_url }}?v={{ ver }}" alt="" width="260" height="146" loading="lazy"></button>
-      {%- endfor %}
+      <button class="pv__zoomin" type="button" data-open="zoom" aria-label="크게 보기"><img class="pv__main" src="{{ pages.first.path | relative_url }}?v={{ ver }}" data-pages="{{ pages.size }}" alt="" width="2160" height="1215" draggable="false"></button>
     </div>
     <dialog class="pv__zoom" aria-label="포트폴리오 크게 보기">
       <div class="pv__zoombox"><div class="pv__zoomview"><img class="pv__zoomimg" alt="" draggable="false"></div>
@@ -145,7 +130,6 @@ home: true
         <img class="item__icon" src="{{ p.icon | relative_url }}" alt="" width="44" height="44" loading="lazy">
         <div><h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3><p>{{ p.tagline }}</p></div>
         <p class="item__result"><b>{{ r.value }}</b>{{ r.label }}</p>
-        <p class="item__meta"><span>{{ p.role | split: " (" | first }}</span><span>{{ p.period | split: " (" | first }}</span></p>
       </div>
     </li>
     {%- endfor %}
@@ -191,39 +175,18 @@ home: true
 </dialog>
 {%- endfor %}
 
-{%- comment -%} 기술 글: 포트폴리오 창과 같은 틀. 왼쪽에서 푼 문제를 고르면 오른쪽 글이 바뀐다(home.js). 대표 글은 _data/projects.yml의 pick {%- endcomment %}
+{%- comment -%} 기술 글: 프로젝트마다 대표 글 한 편(_data/projects.yml의 pick). 고르고 찾는 일은 /posts/ 에서 한다 {%- endcomment %}
 <section class="work" id="posts">
   <h2>기술 글</h2>
-  <div class="nb">
-    <div class="nb__side" role="group" aria-label="푼 문제">
-      <button type="button" data-list="0" aria-pressed="true">대표 글</button>
-      {%- for g in site.data.problem_types %}{% assign n = 0 %}{% for post in site.posts %}{% for t in post.project_type %}{% if g.types contains t %}{% assign n = n | plus: 1 %}{% break %}{% endif %}{% endfor %}{% endfor %}
-      <button type="button" data-list="{{ forloop.index }}" aria-pressed="false">{{ g.name }}<b>{{ n }}</b></button>
-      {%- endfor %}
-    </div>
-    <div class="nb__main">
-      <ul data-list="0">
-        {%- for p in site.data.projects %}{% assign post = site.posts | where: "slug", p.pick | first %}{% if post %}{% include post-line.html post=post proj=p %}{% endif %}{% endfor %}
-      </ul>
-      {%- for g in site.data.problem_types %}{% assign total = 0 %}
-      <ul data-list="{{ forloop.index }}" hidden>
-        {%- comment -%} 한 프로젝트만 이어지지 않게 프로젝트마다 한 편씩 번갈아 4편 {%- endcomment %}
-        {%- for k in (0..3) %}{% for p in site.data.projects %}{% assign n = 0 %}{% assign list = site.posts | where: "project", p.key %}
-        {%- for post in list %}{% assign hit = false %}{% for t in post.project_type %}{% if g.types contains t %}{% assign hit = true %}{% endif %}{% endfor %}
-        {%- if hit %}{% if n == k and total < 4 %}{% assign total = total | plus: 1 %}{% include post-line.html post=post proj=p %}{% endif %}{% assign n = n | plus: 1 %}{% endif %}
-        {%- endfor %}{% endfor %}{% endfor %}
-      </ul>
-      {%- endfor %}
-      <p class="nb__all"><a href="{{ '/posts/' | relative_url }}" data-all="{{ site.posts.size }}">기술 글 {{ site.posts.size }}편 모두 보기</a></p>
-    </div>
-  </div>
+  <ul class="picks">
+    {%- for p in site.data.projects %}{% assign post = site.posts | where: "slug", p.pick | first %}{% if post %}
+    <li><a href="{{ post.url | relative_url }}">{% if p.icon %}<img src="{{ p.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}<span>{{ post.title }}<small>{{ p.name }}</small></span></a></li>
+    {%- endif %}{% endfor %}
+  </ul>
+  <p class="picks__all"><a href="{{ '/posts/' | relative_url }}">기술 글 {{ site.posts.size }}편 모두 보기</a></p>
 </section>
 
-<section class="notes bye" id="contact">
+<section class="work bye" id="contact">
   <h2>연락</h2>
-  <ul>
-    <li><a href="mailto:{{ site.email }}"><small>메일</small><span>{{ site.email }}</span></a></li>
-    <li><a href="{{ site.github_url }}" target="_blank" rel="noopener"><small>GitHub</small><span>{{ site.github_url | remove: "https://" }}</span></a></li>
-    <li><a href="{{ site.blog_url }}"><small>학습 블로그</small><span>{{ site.blog_url | remove: "https://" }}</span></a></li>
-  </ul>
+  <p><a href="mailto:{{ site.email }}">{{ site.email }}</a><a href="{{ site.github_url }}" target="_blank" rel="noopener">GitHub</a><a href="{{ site.blog_url }}">학습 블로그</a></p>
 </section>
