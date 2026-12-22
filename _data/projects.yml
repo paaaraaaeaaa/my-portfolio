@@ -3,9 +3,11 @@
 # key 는 글 Front Matter의 project 값과 같아야 "관련 글"이 붙는다.
 # shot: 실제 화면 캡처(assets/images/work/, 1600x1000. 화면에서 자르지 않고 전체를 보여 주므로 카드나 글자가 끊기지 않는 곳에서 자른다) / shot_alt: 캡처 설명 / icon: 노트북 바탕화면 아이콘
 # tone: 상세 창 포인트 색(tokens.css의 --p-*) / talks: 발표 자료. 쪽 그림은 assets/images/talks/<dir>/01.webp…, mine = 내 담당이 적힌 쪽. 팀원 이름·계정은 그림에서 가린다
+# pick: 홈 "대표 글"에 올릴 글(_posts 파일명에서 날짜를 뺀 것)
 # team: 팀 전체 사실 / mine: 내가 직접 한 일(상세 창에 모두 보임) / results: 검증 근거가 있는 결과, cond = 측정 조건(작은 글씨로 따로 보임)
 
 - key: "차곡"
+  pick: chagok-reservation-row-lock
   name: "차곡"
   tone: chagok
   talks:
@@ -36,6 +38,7 @@
     - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/chagok/" }
 
 - key: "MoneyBeetle"
+  pick: moneybeetle-withdraw-cancel-generation
   name: "MoneyBeetle"
   tone: moneybeetle
   talks:
@@ -63,6 +66,7 @@
     - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/moneybeetle/" }
 
 - key: "p:nder"
+  pick: pinder-login-rate-limit
   name: "p:nder"
   tone: pinder
   talks:
@@ -89,6 +93,7 @@
     - { label: "블로그 회고", url: "https://paaaraaaeaaa.github.io/my-blog/projects/pinder/" }
 
 - key: "오프라인 강화학습 비교 연구"
+  pick: offline-rl-vulnerable-groups
   name: "오프라인 강화학습 비교 연구"
   other: true
   tagline: "모바일헬스·중환자 데이터에서 오프라인 강화학습(CQL·IQL)과 지도학습을 비교한 단독 연구"

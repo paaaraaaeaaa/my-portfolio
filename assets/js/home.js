@@ -1,4 +1,4 @@
-// 홈 노트북: 도크 아이콘을 누르면 창이 뜬다. 창은 끌어서 옮기고, x나 Esc로 닫는다. 노트북이 보일 때는 실제 키보드 1~6으로도 열리고, 누른 키가 그림 키보드에서도 눌린다
+// 홈 노트북: 도크 아이콘을 누르면 창이 뜨고 다시 누르면 닫힌다. 창은 끌어서 옮기고, x나 Esc로 닫는다. 노트북이 보일 때는 실제 키보드 1~6으로도 열고 닫고, 누른 키가 그림 키보드에서도 눌린다
 (function () {
   var lt = document.querySelector('.lt'), area = lt.querySelector('.desk__area');
   var icons = [].slice.call(lt.querySelectorAll('[data-app]')), wins = [].slice.call(lt.querySelectorAll('.win'));
@@ -19,7 +19,14 @@
   }
   function close(w) { w.hidden = true; sync(); iconOf(w).focus({ preventScroll: true }); }
 
-  icons.forEach(function (b) { b.addEventListener('click', function () { open(document.getElementById('app-' + b.dataset.app)); }); });
+  // 떠 있으면 닫는다. 다른 창에 제목이 가려져 안 보이는 창은 닫지 않고 앞으로 올린다
+  function toggle(w) {
+    var r = w.querySelector('.win__bar span').getBoundingClientRect();
+    if (!w.hidden && (front() === w || w.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))) close(w);
+    else open(w);
+  }
+
+  icons.forEach(function (b) { b.addEventListener('click', function () { toggle(document.getElementById('app-' + b.dataset.app)); }); });
   wins.forEach(function (w) {
     var bar = w.querySelector('.win__bar'), from = null;
     w.addEventListener('pointerdown', function () { raise(w); });
@@ -97,7 +104,7 @@
     key(e).forEach(function (b) { b.classList.add('is-down'); });
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     var d = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
-    if (d) open(document.getElementById('app-' + d[1]));
+    if (d && !e.repeat) toggle(document.getElementById('app-' + d[1]));
   });
   // 떼는 순간을 놓칠 수 있어서(창 전환) 모두 올린다
   function up() { [].forEach.call(lt.querySelectorAll('.is-down'), function (b) { b.classList.remove('is-down'); }); }
@@ -148,5 +155,34 @@
       if (!deck.requestFullscreen) full.hidden = true;
       else full.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else deck.requestFullscreen().catch(function () {}); });
     });
+  });
+})();
+
+// 상단바: 첫 화면(노트북)을 지나면 나오고, 화면 가운데에 걸린 구역의 메뉴를 눌린 모양으로 표시한다
+(function () {
+  var links = {}, bar = document.querySelector('.bar');
+  document.querySelectorAll('.bar__nav [data-sec]').forEach(function (a) { links[a.dataset.sec] = a; });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.target.className === 'intro') bar.classList.toggle('is-on', !e.isIntersecting);
+      else if (e.isIntersecting) links[e.target.id].setAttribute('aria-current', 'true');
+      else links[e.target.id].removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  io.observe(document.querySelector('.intro'));
+  Object.keys(links).forEach(function (id) { io.observe(document.getElementById(id)); });
+})();
+
+// 기술 글 창: 왼쪽에서 고른 묶음의 글만 보인다
+(function () {
+  var nb = document.querySelector('.nb'), all = nb.querySelector('.nb__all a');
+  nb.querySelector('.nb__side').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    nb.querySelectorAll('.nb__side button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    nb.querySelectorAll('.nb__main ul').forEach(function (u) { u.hidden = u.dataset.list !== b.dataset.list; });
+    var n = b.querySelector('b'), name = b.firstChild.textContent;
+    all.href = all.pathname + (n ? '?type=' + encodeURIComponent(name) : '');
+    all.textContent = (n ? name + ' ' + n.textContent : '기술 글 ' + all.dataset.all) + '편 모두 보기';
   });
 })();
