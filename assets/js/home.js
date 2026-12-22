@@ -118,6 +118,13 @@
   });
   [].forEach.call(document.querySelectorAll('.sheet'), function (d) {
     d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.sheet__x')) d.close(); });   // 바깥이나 닫기
+    // 포트폴리오의 그 프로젝트 첫 쪽으로 이어 준다
+    var deck = d.querySelector('[data-deck]');
+    if (deck) deck.addEventListener('click', function () {
+      d.close();
+      document.querySelector('.pv__toc [data-page="' + deck.dataset.deck + '"]').click();
+      document.getElementById('deck').scrollIntoView();
+    });
   });
 })();
 
