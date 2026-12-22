@@ -9,7 +9,7 @@ permalink: /posts/
 {%- endcomment %}
 <section class="wrap posts-sec archive" id="archive">
   <p class="article__back"><a href="{{ '/' | relative_url }}">← 홈</a></p>
-  <h1 class="sec-title">기술 글 <span class="archive__n">{{ site.posts.size }}편</span></h1>
+  <h1 class="sec-title">기술 글 <span class="archive__n"></span></h1>
   <div class="posts-sec__head">
     <div class="projs" role="group" aria-label="프로젝트">
       <button class="projs__btn" type="button" data-project="" aria-pressed="true">모든 프로젝트</button>
@@ -30,13 +30,13 @@ permalink: /posts/
   <div class="posts-sec__list">
       {%- if site.posts.size > 0 %}
       <ul class="posts">
-        {%- comment -%} 한 프로젝트만 이어지지 않게 프로젝트마다 최신 글을 한 편씩 번갈아 놓는다 {%- endcomment %}
+        {%- comment -%} 대표 글(_data/picks.yml)을 앞에 두고, 나머지는 한 프로젝트만 이어지지 않게 프로젝트마다 최신 글을 한 편씩 번갈아 놓는다 {%- endcomment %}
         {%- assign groups = site.posts | group_by: "project" | reverse %}
         {%- for n in site.posts %}{% assign k = forloop.index0 %}{% for g in groups %}{% assign post = g.items[k] %}{% if post %}
         {%- assign proj = site.data.projects | where: "key", post.project | first %}
         {%- capture roles %}{% for r in post.roles %}|{{ r.name }}{% endfor %}|{% endcapture %}
         {%- capture types %}{% for g in site.data.problem_types %}{% for t in post.project_type %}{% if g.types contains t %}|{{ g.name }}{% break %}{% endif %}{% endfor %}{% endfor %}|{% endcapture -%}
-        <li class="post-row" data-roles="{{ roles }}" data-types="{{ types }}" data-project="{{ post.project }}">
+        <li class="post-row" data-roles="{{ roles }}" data-types="{{ types }}" data-project="{{ post.project }}"{% for s in site.data.picks %}{% if s == post.slug %} data-pick="{{ forloop.index }}"{% endif %}{% endfor %}>
           <a href="{{ post.url | relative_url }}">
             {% if proj.icon %}<img class="post-row__icon" src="{{ proj.icon | relative_url }}" alt="" width="44" height="44">{% else %}<svg class="post-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}
             <h3 class="post-row__title">{{ post.title }}</h3>
@@ -49,6 +49,7 @@ permalink: /posts/
       </ul>
       {%- endif %}
       <p class="empty"{% if site.posts.size > 0 %} hidden{% endif %}>{% if site.posts.size > 0 %}조건에 맞는 글이 없어요.{% else %}아직 올라온 글이 없어요. 첫 글을 준비하고 있어요.{% endif %}</p>
+      <p class="more"><button type="button">나머지 글까지 모두 보기</button></p>
       <nav class="pager" aria-label="기술 글 쪽 넘김" hidden>
         <button class="pv__btn pager__btn" type="button" data-step="-1" aria-label="이전 쪽"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
         <span class="pager__num"><b class="pager__cur">1</b> / <span class="pager__total">1</span></span>

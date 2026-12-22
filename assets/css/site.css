@@ -137,6 +137,9 @@ svg.post-row__icon { padding: .6rem; fill: none; stroke: var(--lt-icon-ink); str
 .empty { padding: var(--s-6) 0; border-top: 1px solid var(--c-line); color: var(--c-text-3); }
 .pager { display: flex; align-items: center; justify-content: center; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--c-line); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
 .pager[hidden] { display: none; }
+.more { margin: 0; padding-top: var(--s-5); border-top: 1px solid var(--c-line); text-align: center; }
+.more button { padding: var(--s-2) var(--s-5); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); background: none; color: var(--c-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.more button:hover { background: var(--c-surface-2); }
 .pager__cur { color: var(--c-text); font-weight: 600; }
 
 /* 글 */
@@ -220,6 +223,7 @@ img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -we
   .bar__nav { gap: 0; font-size: var(--fs-xs); }
   .bar__nav a { padding: 0 .4rem; }
   .bar__nav .bar__out { margin-left: 0; }
+  .bar__nav .bar__ai { display: none; }   /* 좁아서 메뉴에서만 뺀다 */
   .hero__title, .article__title { font-size: var(--fs-2xl); }
   .sec { margin-top: var(--s-7); padding-top: var(--s-7); }
   .sec-title { margin-bottom: var(--s-5); }
