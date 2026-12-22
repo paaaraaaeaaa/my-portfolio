@@ -35,10 +35,11 @@ if (self !== top) document.addEventListener('click', function (e) {
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
   var rows = all('.post-row'), tabs = all('.tab'), roleBtns = all('.role--btn');
   var search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var type = '', roles = [], page = 0, PER = 8;
+  var type = new URLSearchParams(location.search).get('type') || '', roles = [], page = 0, PER = 8;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
   var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
+  if (!tabs.some(function (t) { return t.dataset.type === type; })) type = '';   // 홈의 "안정성 N편 모두 보기"는 ?type=묶음 으로 온다
   if (!projs.some(function (b) { return b.dataset.project === proj; })) proj = '';
   function markProj() { projs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.project === proj); }); }
   projs.forEach(function (b) {
