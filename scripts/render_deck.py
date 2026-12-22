@@ -1,6 +1,6 @@
 """포트폴리오 PDF의 각 쪽을 홈 포트폴리오 창이 쓰는 그림으로 만든다. PDF를 바꿀 때마다 실행한다.
    PDF 원본은 내려받을 수 없게 저장소에 넣지 않는다.
-   pip install pymupdf pillow && python scripts/render_deck.py "C:/job-planning/output/_직군공통/06_포트폴리오.pdf"
+   pip install pymupdf pillow && python scripts/render_deck.py "C:/job-planning/output/_직군공통/06_포트폴리오_v2_사이트용.pdf"
    p01.webp = 큰 그림(너비 2160), t01.webp = 쪽 목록(너비 260)"""
 import sys
 from pathlib import Path

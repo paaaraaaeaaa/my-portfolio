@@ -10,14 +10,15 @@
 - name: "차곡"
   items:
     - { page: 7, title: "프로젝트 개요" }
-    - { page: 9, title: "동시 예약 중복 저장", result: "8 / 8 라운드" }
-    - { page: 11, title: "느린 조회 API", result: "440 → 5.1ms" }
-    - { page: 13, title: "예약 시각 9시간 어긋남", result: "2 → 0개" }
-    - { page: 14, title: "결과와 배운 점" }
+    - { page: 9, title: "기술스택 한눈에" }
+    - { page: 10, title: "동시 예약 중복 저장", result: "8 / 8 라운드" }
+    - { page: 12, title: "느린 조회 API", result: "440 → 5.1ms" }
+    - { page: 14, title: "예약 시각 9시간 어긋남", result: "2 → 0개" }
+    - { page: 15, title: "결과와 배운 점" }
 - name: "MoneyBeetle"
   items:
-    - { page: 15, title: "프로젝트 개요" }
-    - { page: 17, title: "탈퇴 취소 경쟁", result: "1 → 0건" }
-    - { page: 19, title: "인증 오답 제한 우회", result: "5회까지만" }
-    - { page: 20, title: "결과와 배운 점" }
-    - { page: 21, title: "연락처" }
+    - { page: 16, title: "프로젝트 개요" }
+    - { page: 18, title: "탈퇴 취소 경쟁", result: "1 → 0건" }
+    - { page: 20, title: "인증 오답 제한 우회", result: "5회까지만" }
+    - { page: 21, title: "결과와 배운 점" }
+    - { page: 22, title: "연락처" }
