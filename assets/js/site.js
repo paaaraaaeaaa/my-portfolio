@@ -89,187 +89,87 @@ document.querySelector('.theme-toggle').addEventListener('click', function () {
   if (proj) setOnly(function (r) { return r.dataset.project === proj; }, proj + ' 기술 글'); else apply();
 })();
 
-// 포트폴리오 장표: 발표자 모드. PDF.js로 쪽을 canvas에 그린다. 확대·전체 화면은 크게 보기 창(dialog), 다운로드는 그냥 링크
-// ponytail: 쪽 그림은 처음 무대 너비로 한 번만 그리고, 창 크기를 바꾸면 CSS로만 늘이고 줄인다
+// 포트폴리오 창: 미리 만들어 둔 쪽 그림을 바꿔 끼운다. 목차·쪽 목록·화살표 키·밀기로 넘기고, 확대·전체 화면은 크게 보기 창(dialog)
 (function () {
-  var pv = document.querySelector('.pv[data-pdf]');
+  var pv = document.querySelector('.pv');
   if (!pv) return;
-  var CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
-  var $ = function (s) { return pv.querySelector(s); };
-  var main = $('.pv__main'), next = $('.pv__next'), nextCv = next.querySelector('canvas'), note = $('.pv__note'),
-      thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomCv = $('.pv__zoomcv');
-  var allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
-  var view = $('.pv__zoomview'), zv = $('.pv__zv'), SCALES = [1, 1.5, 2, 3], zi = 0;
-  var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  var pdf, pages = [], notes = [], i = 0, n = 0, width = 0, ready = false;
-  // 홈에는 첫 쪽 미리보기만. "전체 보기"를 누르면 뷰어가 든 창(dlg)이 열리고, 그때 처음으로 쪽 목록을 만든다
-  var dlg = pv.closest('.deck__dlg'), shot = document.querySelector('.deck__shot canvas'), msg = document.querySelector('.deck__msg');
-  var openers = [].slice.call(document.querySelectorAll('[data-open-deck]'));
+  var $ = function (s) { return pv.querySelector(s); }, allOf = function (s) { return [].slice.call(pv.querySelectorAll(s)); };
+  var main = $('.pv__main'), screenBox = $('.pv__screen'), thumbs = $('.pv__thumbs'), zoom = $('.pv__zoom'), zoomImg = $('.pv__zoomimg'), view = $('.pv__zoomview');
+  var pages = allOf('.pv__thumb'), toc = allOf('[data-page]'), n = pages.length, i = 0, SCALES = [1, 1.5, 2, 3], zi = 0;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   pv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  // k쪽을 너비 w로 dst canvas에 그린다
-  function draw(k, w, dst) {
-    return pdf.getPage(k + 1).then(function (page) {
-      var vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width });
-      dst.width = vp.width; dst.height = vp.height;
-      return page.render({ canvasContext: dst.getContext('2d'), viewport: vp }).promise.then(function () { return dst; });
-    });
-  }
-  // 큰 쪽 그림은 본 쪽만 한 번 만들어 둔다 (오프스크린 canvas)
-  function render(k) {
-    if (!pages[k]) pages[k] = draw(k, width, document.createElement('canvas'));
-    return pages[k];
-  }
-  // 노트: 그 쪽에서 글자가 가장 큰 줄(쪽 제목)만 그대로 옮긴다. 본문은 그림 속 글자와 섞여서 쓰지 않는다
-  function noteOf(k) {
-    if (!notes[k]) notes[k] = pdf.getPage(k + 1).then(function (page) { return page.getTextContent(); }).then(function (tc) {
-      var items = tc.items.filter(function (t) { return t.str.trim(); });
-      if (!items.length) return '';
-      var max = Math.max.apply(null, items.map(function (t) { return Math.abs(t.transform[3]); }));
-      return items.filter(function (t) { return Math.abs(t.transform[3]) >= max * 0.95; }).map(function (t) { return t.str.trim(); }).join(' ');
-    });
-    return notes[k];
-  }
-  function paint(dst, src) {
-    dst.width = src.width; dst.height = src.height;
-    dst.getContext('2d').drawImage(src, 0, 0);
-  }
+  // k쪽 그림을 받아 둔다. 다 받은 뒤에 바꿔 끼워야 빈 칸이 번쩍이지 않는다. 실패해도 넘어가고, 그때는 브라우저가 다시 받는다
+  function load(k) { var m = new Image(); m.src = pages[k].dataset.src; return m.decode().catch(function () {}); }
+  function mark(list, on) { list.forEach(function (b) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
   function show(k) {
-    if (k < 0 || k >= n) return;
+    if (k < 0 || k >= n || k === i) return;
+    var dir = k > i ? 1 : -1, on = pages[k];
     i = k;
     allOf('.pv__cur').forEach(function (c) { c.textContent = k + 1; });
-    allOf('.pv__btn[data-step="-1"]').forEach(function (b) { b.disabled = k === 0; });
-    allOf('.pv__btn[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
-    if (zoom.open) drawZoom(k);
-    next.hidden = k === n - 1;
-    [].forEach.call(thumbs.children, function (t, j) { t.classList.toggle('is-on', j === k); if (j === k) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
-    // 고른 쪽 그림이 목록 밖이면 목록만 옆으로 넘겨 가운데로 (페이지는 움직이지 않는다)
-    var on = thumbs.children[k];
-    // 목록이 position: relative라 offsetLeft는 목록 안 위치. 연달아 넘겨도 목표가 절대값이라 어긋나지 않는다
-    if (on && thumbs.scrollWidth > thumbs.clientWidth) {
-      if (on.offsetLeft < thumbs.scrollLeft || on.offsetLeft + on.offsetWidth > thumbs.scrollLeft + thumbs.clientWidth) {
-        thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: smooth });
-      }
-    } else if (on && !zoom.open && pv.contains(document.activeElement)) {
-      // 넓은 화면: 쪽 목록이 오른쪽 세로 칸. 장표를 조작하는 중에만, 고른 쪽이 화면 밖이면 페이지를 그만큼만 움직인다(장표는 sticky라 그대로)
-      var r = on.getBoundingClientRect();
-      if (r.top < 56 || r.bottom > innerHeight) on.scrollIntoView({ block: 'nearest' });
-    }
-    main.classList.add('is-fading');
-    Promise.all([render(k), new Promise(function (r) { setTimeout(r, 120); })]).then(function (r) {
+    allOf('[data-step="-1"]').forEach(function (b) { b.disabled = k === 0; });
+    allOf('[data-step="1"]').forEach(function (b) { b.disabled = k === n - 1; });
+    pages.forEach(function (t) { t.classList.toggle('is-on', t === on); });
+    mark(pages, on);
+    // 목차: 시작 쪽이 지금 쪽보다 크지 않은 마지막 항목
+    mark(toc, toc.filter(function (b) { return b.dataset.page <= k + 1; }).pop());
+    thumbs.scrollTo({ left: on.offsetLeft - (thumbs.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+    load(k).then(function () {
       if (i !== k) return;
-      paint(main, r[0]);
-      main.classList.remove('is-fading');
+      main.src = on.dataset.src;
+      if (zoom.open) drawZoom();
+      if (!calm) main.animate([{ opacity: 0, transform: 'translateX(' + dir * 5 + '%)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      if (k + 1 < n) load(k + 1);
     });
-    if (k + 1 < n) render(k + 1).then(function (c) { if (i === k) paint(nextCv, c); });
-    noteOf(k).then(function (t) { if (i === k) note.textContent = t || (k + 1) + '쪽'; });
   }
 
-  // 큰 그림 누르면 크게 보기: 화면 너비에 맞춰 새로 그린다 (Esc·닫기·바깥 누르면 닫힘)
-  // 확대: 100% = 창에 맞춤, 그 위는 창 너비의 배수로 새로 그리고 창 안에서 스크롤로 옮겨 본다
-  function drawZoom(k) {
-    var s = SCALES[zi], vw = view.clientWidth || window.innerWidth;
-    var w = Math.min(vw * s, 4000) * (window.devicePixelRatio || 1);
-    zv.textContent = Math.round(s * 100) + '%';
-    allOf('[data-z="-1"]').forEach(function (b) { b.disabled = zi === 0; });
-    allOf('[data-z="1"]').forEach(function (b) { b.disabled = zi === SCALES.length - 1; });
+  // 크게 보기: 100% = 창에 맞춤, 그 위는 창 너비의 배수. 창 안에서 스크롤로 옮겨 본다
+  function drawZoom() {
+    var s = SCALES[zi];
+    zoomImg.src = pages[i].dataset.src;
+    zoomImg.style.width = s > 1 ? s * 100 + '%' : '';
     view.classList.toggle('is-zoomed', s > 1);
-    zoomCv.style.width = s > 1 ? vw * s + 'px' : '';
-    draw(k, w, document.createElement('canvas')).then(function (c) { if (i === k && zoom.open) paint(zoomCv, c); });
+    $('.pv__zv').textContent = s * 100 + '%';
+    $('[data-z="-1"]').disabled = zi === 0;
+    $('[data-z="1"]').disabled = zi === SCALES.length - 1;
   }
-  function openZoom(full) {
-    if (!n) return;
-    if (!zoom.open) { zi = 0; zoom.showModal(); }
-    // dialog 자체는 전체 화면이 될 수 없어서(명세) 안쪽 상자를 전체 화면으로 올린다. 막히면 크게 보기 창으로 남는다
-    var box = $('.pv__zoombox');
-    if (full && box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(function () {});
-    drawZoom(i);
-  }
-  function setZoom(d) { zi = Math.max(0, Math.min(SCALES.length - 1, zi + d)); drawZoom(i); }
-  $('.pv__zoomin').addEventListener('click', function () { openZoom(false); });
-  allOf('[data-open]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (b.dataset.open === 'full' && document.fullscreenElement) { document.exitFullscreen(); return; }
-      openZoom(b.dataset.open === 'full');
-    });
+  function setZoom(d) { zi = Math.max(0, Math.min(SCALES.length - 1, zi + d)); drawZoom(); }
+  pv.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var d = b.dataset;
+    if (d.step) show(i + Number(d.step));
+    else if (d.page) show(d.page - 1);
+    else if (d.src) show(pages.indexOf(b));
+    else if (d.z) setZoom(Number(d.z));
+    else if (d.open === 'zoom') { zi = 0; zoom.showModal(); drawZoom(); }
+    else if (d.open === 'full') {
+      // dialog 자체는 전체 화면이 될 수 없어서(명세) 안쪽 상자를 올린다. 막히면 크게 보기 창으로 남는다
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (d.open && $('.pv__zoombox').requestFullscreen) $('.pv__zoombox').requestFullscreen().catch(function () {});
+    } else if (b.classList.contains('pv__close')) zoom.close();
   });
-  allOf('[data-z]').forEach(function (b) { b.addEventListener('click', function () { setZoom(Number(b.dataset.z)); }); });
-  $('.pv__close').addEventListener('click', function () { zoom.close(); });
   zoom.addEventListener('close', function () { if (document.fullscreenElement) document.exitFullscreen(); });
   zoom.addEventListener('click', function (e) { if (e.target === zoom) zoom.close(); });
-  // 전체 화면에 들어가고 나오면 창 크기가 바뀌므로 다시 그린다. 버튼 글자도 바꾼다
-  document.addEventListener('fullscreenchange', function () {
-    var f = !!document.fullscreenElement;
-    allOf('.pv__zoombar [data-open="full"]').forEach(function (b) { b.textContent = f ? '전체 화면 끝' : '전체 화면'; });
-    if (zoom.open) drawZoom(i);
-  });
+  document.addEventListener('fullscreenchange', function () { $('[data-open="full"]').textContent = document.fullscreenElement ? '전체 화면 끝' : '전체 화면'; });
 
-  pv.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-step]');
-    if (b) show(i + Number(b.dataset.step));
-    var t = e.target.closest('.pv__thumb');
-    if (t) show(Number(t.dataset.i));
-  });
-  // ←→: 장표가 화면에 보일 때, 입력창에 쓰는 중이 아닐 때
+  // 휴대폰: 쪽 그림을 옆으로 밀면 넘어간다
+  var tx = 0, ty = 0;
+  screenBox.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  screenBox.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) show(i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  // ←→: 쪽 그림이 화면 가운데쯤 보일 때, 입력창에 쓰는 중이 아닐 때. 다른 창(상세 창)이 떠 있으면 넘기지 않는다
+  function inView() { var r = screenBox.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; }
   document.addEventListener('keydown', function (e) {
-    if (!dlg.open || !n || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    var other = document.querySelector('dialog[open]');
+    if (other && other !== zoom) return;
     var k = { ArrowRight: i + 1, ArrowLeft: i - 1, PageDown: i + 1, PageUp: i - 1, Home: 0, End: n - 1 }[e.key];
-    if (k !== undefined && (zoom.open || /^Arrow/.test(e.key) || pv.contains(document.activeElement))) { show(k); e.preventDefault(); }
+    if (k !== undefined && (zoom.open || (/^Arrow/.test(e.key) && inView()))) { show(k); e.preventDefault(); }
     if (zoom.open && (e.key === '+' || e.key === '=')) { setZoom(1); e.preventDefault(); }
     if (zoom.open && e.key === '-') { setZoom(-1); e.preventDefault(); }
   });
-
-  function openDeck() {
-    if (!n) return;
-    dlg.showModal();
-    if (ready) return;
-    ready = true;
-    width = main.parentNode.clientWidth * (window.devicePixelRatio || 1);
-    for (var k = 0; k < n; k++) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'pv__thumb'; b.dataset.i = k;
-      b.setAttribute('aria-label', (k + 1) + '쪽');
-      b.appendChild(document.createElement('canvas'));
-      thumbs.appendChild(b);
-    }
-    show(0);
-    // 쪽 목록 그림은 뒤에서 차례로 채운다
-    (async function () { for (var j = 0; j < n; j++) await draw(j, 240, thumbs.children[j].firstChild); })();
-  }
-  openers.forEach(function (b) { b.addEventListener('click', openDeck); });
-  dlg.querySelector('.deck__close').addEventListener('click', function () { dlg.close(); });
-
-  var started = false;
-  new IntersectionObserver(function (es) {
-    if (!es[0].isIntersecting || started) return;
-    started = true;
-    import(CDN + 'build/pdf.min.mjs').then(function (pdfjs) {
-      pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
-      return pdfjs.getDocument({ url: pv.dataset.pdf, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
-    }).then(function (doc) {
-      pdf = doc;
-      return draw(0, shot.parentNode.clientWidth * (window.devicePixelRatio || 1), shot).then(function () {
-        n = doc.numPages;
-        allOf('.pv__total').forEach(function (t) { t.textContent = n; });
-        document.querySelector('.deck__n').textContent = '전체 ' + n + '쪽.';
-        msg.remove();
-        allOf('.pv__tools [data-open]').forEach(function (b) { b.disabled = false; });
-        openers.forEach(function (b) { b.disabled = false; });
-      });
-    }).catch(fail);
-    // 파일이 없을 때 PDF.js가 실패를 늦게(10초 넘게) 알리는 경우가 있어, 20초 안에 못 열면 먼저 안내한다. 늦게라도 열리면 안내는 지워진다
-    setTimeout(function () { if (!n) fail(); }, 20000);
-  }, { rootMargin: '400px' }).observe(document.querySelector('.deck__frame'));
-
-  // 실패 안내: 불러오는 중 문구를 바꾸고, 같은 파일을 직접 받을 수 있게 링크를 둔다
-  function fail() {
-      if (n || !msg.isConnected || msg.classList.contains('pv__msg--error')) return;
-      var m = msg;
-      m.className = 'deck__msg pv__msg--error';
-      m.setAttribute('role', 'alert');
-      m.innerHTML = '<span>장표를 불러오지 못했어요.<br>새로고침하거나 PDF를 내려받아 보세요.</span>';
-      var a = document.createElement('a');
-      a.href = pv.dataset.pdf; a.download = '김예린_포트폴리오.pdf'; a.textContent = 'PDF 다운로드';
-      m.appendChild(a);
-  }
 })();

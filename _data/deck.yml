@@ -1,0 +1,23 @@
+# 홈 포트폴리오 창의 왼쪽 목차. page는 assets/portfolio.pdf의 쪽 번호, result는 그 쪽에 적힌 결과 수치.
+# PDF를 바꾸면 python scripts/render_deck.py 로 쪽 그림을 다시 만들고, 여기 쪽 번호와 수치도 맞춘다.
+- name: "소개"
+  items:
+    - { page: 1, title: "표지" }
+    - { page: 2, title: "자기소개" }
+    - { page: 3, title: "경력기술서" }
+    - { page: 4, title: "기술스택" }
+    - { page: 5, title: "참여 프로젝트" }
+- name: "차곡"
+  items:
+    - { page: 7, title: "프로젝트 개요" }
+    - { page: 9, title: "동시 예약 중복 저장", result: "8 / 8 라운드" }
+    - { page: 11, title: "느린 조회 API", result: "440 → 5.1ms" }
+    - { page: 13, title: "예약 시각 9시간 어긋남", result: "2 → 0개" }
+    - { page: 14, title: "결과와 배운 점" }
+- name: "MoneyBeetle"
+  items:
+    - { page: 15, title: "프로젝트 개요" }
+    - { page: 17, title: "탈퇴 취소 경쟁", result: "1 → 0건" }
+    - { page: 19, title: "인증 오답 제한 우회", result: "5회까지만" }
+    - { page: 20, title: "결과와 배운 점" }
+    - { page: 21, title: "연락처" }
