@@ -178,12 +178,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .pv__toc { grid-row: 2 / span 2; padding: var(--s-2) var(--s-3) var(--s-4); border-right: 1px solid var(--c-line); }
 .pv__toc h3 { margin: var(--s-4) var(--s-3) var(--s-1); font-size: inherit; font-weight: var(--fw-medium); color: var(--c-text-3); }
 .pv__toc ul { margin: 0; padding: 0; list-style: none; }
-.pv__toc button { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); width: 100%; padding: .32rem var(--s-3); border: 0; border-radius: var(--r-sm); background: none; color: var(--c-text); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
+.pv__toc button { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); width: 100%; padding: .25rem var(--s-3); border: 0; border-radius: var(--r-sm); background: none; color: var(--c-text); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
 .pv__toc button:disabled { cursor: default; }
 .pv__toc b { flex: none; font-variant-numeric: tabular-nums; }
 .pv__toc button:hover:not(:disabled) { background: var(--c-surface-2); }
 .pv__toc button[aria-current], .pv__toc button[aria-current]:hover { background: var(--c-text); color: var(--c-bg); }
-.pv__screen { position: relative; align-self: stretch; aspect-ratio: 720 / 404.88; overflow: hidden; background: var(--c-surface); }
+.pv__screen { position: relative; align-self: stretch; width: 100%; aspect-ratio: 720 / 404.88; overflow: hidden; background: var(--c-surface); }
 .pv__main { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pv__main, .pv__thumb img { filter: brightness(var(--shot-dim)); }
 .pv__thumbs { position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: 6.5rem; overflow-x: auto; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--c-line); scrollbar-width: thin; }
