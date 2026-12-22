@@ -1,0 +1,14 @@
+# /posts/ 첫 화면에 먼저 보이는 대표 글. 순서대로 나온다(_posts 파일명에서 날짜를 뺀 것).
+# 나머지 글은 "더 보기", 분류, 검색으로 나온다. 홈 대표 글(projects.yml의 pick)은 여기에도 있어야 한다.
+- chagok-reservation-row-lock
+- moneybeetle-withdraw-cancel-generation
+- pinder-login-rate-limit
+- chagok-stats-cache-k6
+- moneybeetle-reward-double-payment
+- chagok-agent-skills-ci
+- chagok-jvm-timezone
+- moneybeetle-explain-index
+- pinder-kakao-route-line
+- chagok-security-audit-log
+- moneybeetle-signup-verification-limit
+- offline-rl-vulnerable-groups

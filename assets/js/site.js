@@ -33,9 +33,11 @@ if (self !== top) document.addEventListener('click', function (e) {
   var sec = document.querySelector('.posts-sec');   // 전체 글 페이지(/posts/)에만 있다
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
-  var rows = all('.post-row'), tabs = all('.tab'), roleBtns = all('.role--btn');
+  var rows = all('.post-row').sort(function (a, b) { return (a.dataset.pick || 99) - (b.dataset.pick || 99); }), tabs = all('.tab'), roleBtns = all('.role--btn');
   var search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var type = '', roles = [], page = 0, PER = 8;
+  rows.forEach(function (r) { r.parentNode.appendChild(r); });   // 대표 글이 앞
+  // 처음에는 대표 글(data-pick)만 보인다. 분류·직군·프로젝트·검색을 쓰거나 더 보기를 누르면 전체에서 찾는다
+  var type = null, roles = [], page = 0, PER = 8, more = sec.querySelector('.more'), count = sec.querySelector('.archive__n');
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
   var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
@@ -53,22 +55,24 @@ if (self !== top) document.addEventListener('click', function (e) {
     var base = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && r.querySelector('.post-row__title').textContent.toLowerCase().indexOf(q) !== -1; });
     var withRoles = function (list, rs) { return list.filter(function (r) { return rs.every(function (x) { return has(r, 'roles', x); }); }); };
     var withType = function (list, t) { return t ? list.filter(function (r) { return has(r, 'types', t); }) : list; };
-    var pool = withRoles(base, roles), hits = withType(pool, type);
+    var picks = type === null && !roles.length && !proj && !q;
+    var pool = withRoles(base, roles), hits = picks ? rows.filter(function (r) { return r.dataset.pick; }) : withType(pool, type), per = picks ? hits.length : PER;
+    more.hidden = !picks; count.textContent = (picks ? '대표 ' : '') + hits.length + '편';
     tabs.forEach(function (t) {
-      t.setAttribute('aria-pressed', t.dataset.type === type);
+      t.setAttribute('aria-pressed', !picks && t.dataset.type === (type || ''));
       t.querySelector('b').textContent = withType(pool, t.dataset.type).length;
     });
     // 더 고르면 0편이 되는 직군은 누를 수 없게 한다
     roleBtns.forEach(function (b) {
       var on = roles.indexOf(b.dataset.role) !== -1;
       b.setAttribute('aria-pressed', on);
-      b.disabled = !on && !withRoles(hits, [b.dataset.role]).length;
+      b.disabled = !on && !withRoles(withType(pool, type), [b.dataset.role]).length;
     });
-    var pages = Math.max(1, Math.ceil(hits.length / PER));
+    var pages = Math.max(1, Math.ceil(hits.length / per));
     page = Math.min(page, pages - 1);
     rows.forEach(function (r) {
       var i = hits.indexOf(r);
-      r.hidden = i < page * PER || i >= (page + 1) * PER;
+      r.hidden = i < page * per || i >= (page + 1) * per;
     });
     if (rows.length) empty.hidden = hits.length > 0;
     pager.hidden = pages < 2;
@@ -93,6 +97,7 @@ if (self !== top) document.addEventListener('click', function (e) {
     });
   });
   search.addEventListener('input', reset);
+  more.addEventListener('click', function () { type = ''; reset(); sec.scrollIntoView({ block: 'start' }); });
   markProj(); apply();
 })();
 

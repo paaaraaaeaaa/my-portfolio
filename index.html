@@ -4,7 +4,7 @@ home: true
 ---
 {%- comment -%}
   홈: 노트북 한 대가 첫 화면이다. 아래 도크 아이콘(또는 키보드 1~6)을 누르면 창이 뜨고, 창은 끌어서 옮기고 닫는다. 스타일 assets/css/home.css, 동작 assets/js/home.js.
-  아래로 포트폴리오(큰 PDF 창) → 프로젝트(바탕화면 위 창 모양 카드, 누르면 상세 창) → 기술 글 → 연락.
+  아래로 프로젝트(바탕화면 위 창 모양 카드, 누르면 상세 창) → AI 활용 → 포트폴리오(큰 PDF) → 기술 글 → 연락.
 {%- endcomment -%}
 {%- assign projs = site.data.projects | where_exp: "p", "p.other != true" -%}
 <section class="intro">
@@ -28,7 +28,12 @@ home: true
           <div class="desk__area">
             <section class="win win--memo" id="app-1" data-name="소개" aria-label="소개" tabindex="-1">
               <div class="win__bar"><span>소개</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
-              <div class="win__body"><p>웹 백엔드에서 시작해 데이터 파이프라인, 데이터 플랫폼 API로 넓혀 가고 있습니다.</p><p>주로 Java, Spring Boot, MySQL을 씁니다.</p></div>
+              <div class="win__body"><p>주로 Java, Spring Boot, MySQL을 씁니다.</p>
+                <ul class="wins" aria-label="대표 결과">
+                  {%- for p in projs %}{% assign sheet = forloop.index %}{% for r in p.results %}{% if r.top %}
+                  <li><button type="button" data-sheet="sheet-{{ sheet }}"><b>{{ r.value }}</b><small>{{ p.name }}</small><span>{{ r.top }}</span></button></li>
+                  {%- endif %}{% endfor %}{% endfor %}
+                </ul></div>
             </section>
             {%- for p in projs %}{% assign no = forloop.index | plus: 1 %}
             <section class="win win--shot" id="app-{{ no }}" data-name="{{ p.name }}" aria-label="{{ p.name }}" tabindex="-1" hidden>
@@ -64,8 +69,8 @@ home: true
               </div>
             </section>
             {%- comment -%} 기술 글: /posts/ 페이지를 창 안에 그대로 띄운다. 창을 처음 열 때 불러온다(loading=lazy) {%- endcomment %}
-            <section class="win win--web" id="app-6" data-name="기술 글" aria-label="기술 글 {{ site.posts.size }}편" tabindex="-1" hidden>
-              <div class="win__bar"><span>기술 글 {{ site.posts.size }}편</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
+            <section class="win win--web" id="app-6" data-name="기술 글" aria-label="기술 글" tabindex="-1" hidden>
+              <div class="win__bar"><span>기술 글</span><button class="win__x" type="button" aria-label="창 닫기"></button></div>
               <div class="web"><iframe title="기술 글" src="{{ '/posts/' | relative_url }}" loading="lazy"></iframe></div>
               <div class="win__foot"><button type="button" class="web__back" disabled>← 목록으로</button><a class="web__new" href="{{ '/posts/' | relative_url }}" target="_blank" rel="noopener">새 탭에서 크게 보기</a></div>
             </section>
@@ -82,6 +87,41 @@ home: true
     </div>
   </div>
   <p class="intro__hint">아이콘을 누르면 창이 열립니다.<span> 창은 끌어서 옮길 수 있습니다.</span></p>
+</section>
+
+<section class="work" id="projects">
+  <h2>프로젝트</h2>
+  <ul>
+    {%- for p in projs %}{% assign r = p.results | first %}
+    <li class="item">
+      <div class="item__desk"><img src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy"></div>
+      <div class="item__body">
+        <img class="item__icon" src="{{ p.icon | relative_url }}" alt="" width="44" height="44" loading="lazy">
+        <div><h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3><p>{{ p.tagline }}</p></div>
+        <div class="item__foot"><p class="item__result"><b>{{ r.value }}</b>{{ r.label }}</p><p class="item__run">{% if p.live %}<a href="{{ p.live }}" target="_blank" rel="noopener">서비스 열기 ↗</a>{% else %}로컬 시연{% endif %}</p></div>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+{%- comment -%} AI 활용: 여러 PR에서 반복한 순서 하나와 짧은 사례 둘(_data/ai.yml) {%- endcomment %}
+<section class="work" id="ai">
+  <h2>AI를 쓰고 검증하는 방법</h2>
+  {%- assign ai = site.data.ai %}{% assign post = site.posts | where: "slug", ai.post | first %}
+  <div class="aiflow">
+    <p class="aiflow__bar"><b>{{ ai.name }}</b><a href="{{ ai.url }}" target="_blank" rel="noopener">PR 전체 보기 ↗</a><a href="{{ post.url | relative_url }}">자세한 글</a></p>
+    <ol>
+      {%- for t in ai.steps %}
+      <li{% if t.ai %} class="is-ai"{% endif %}><span class="aiflow__who">{{ t.who }}</span><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{% if t.pr %}<a href="{{ t.url }}" target="_blank" rel="noopener">PR #{{ t.pr }} ↗</a>{% endif %}</li>
+      {%- endfor %}
+    </ol>
+  </div>
+  <ul class="aicases">
+    {%- for c in ai.cases %}{% assign cp = site.data.projects | where: "tone", c.tone | first %}{% assign post = site.posts | where: "slug", c.post | first %}
+    <li><a href="{{ post.url | relative_url }}"><img src="{{ cp.icon | relative_url }}" alt="{{ cp.name }}" width="44" height="44" loading="lazy"><div><h3>{{ c.title }}</h3><p>{{ c.text }}</p><b>{{ c.result }}</b></div></a></li>
+    {%- endfor %}
+  </ul>
 </section>
 
 {%- comment -%}
@@ -132,27 +172,12 @@ home: true
     </dialog>
   </div>
 </section>
-
-<section class="work" id="projects">
-  <h2>프로젝트</h2>
-  <ul>
-    {%- for p in projs %}{% assign r = p.results | first %}
-    <li class="item">
-      <div class="item__desk"><img src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy"></div>
-      <div class="item__body">
-        <img class="item__icon" src="{{ p.icon | relative_url }}" alt="" width="44" height="44" loading="lazy">
-        <div><h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3><p>{{ p.tagline }}</p></div>
-        <p class="item__result"><b>{{ r.value }}</b>{{ r.label }}</p>
-      </div>
-    </li>
-    {%- endfor %}
-  </ul>
-</section>
 {%- for p in projs %}{% assign rel = site.posts | where: "project", p.key %}
 <dialog class="sheet tone-{{ p.tone }}" id="sheet-{{ forloop.index }}" aria-labelledby="sheet-{{ forloop.index }}-t">
   <div class="sheet__box spec">
     <header class="spec__head"><img src="{{ p.icon | relative_url }}" alt="" width="48" height="48"><div><h2 id="sheet-{{ forloop.index }}-t">{{ p.name }}</h2><p>{{ p.tagline }}</p></div>{% if p.talks %}<a class="spec__jump" href="#talk-{{ p.tone }}">발표 자료</a>{% endif %}<button class="sheet__x" type="button" aria-label="닫기">닫기</button></header>
     <p class="spec__why">{{ p.why }}</p>
+    <p class="spec__run">운영 여부: {{ p.run }}{% if p.live %} · <a href="{{ p.live }}" target="_blank" rel="noopener">서비스 열어 보기 ↗</a>{% endif %}</p>
     <ol class="spec__flow" aria-label="서비스 흐름">{% for f in p.flow %}<li>{{ f }}</li>{% endfor %}</ol>
     <dl class="spec__nums">
       {%- for r in p.results limit: 3 %}
@@ -233,7 +258,7 @@ home: true
     <li><a href="{{ post.url | relative_url }}">{% if p.icon %}<img src="{{ p.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}<span>{{ post.title }}<small>{{ p.name }}</small></span></a></li>
     {%- endif %}{% endfor %}
   </ul>
-  <p class="picks__all"><a href="{{ '/posts/' | relative_url }}">기술 글 {{ site.posts.size }}편 모두 보기</a></p>
+  <p class="picks__all"><a href="{{ '/posts/' | relative_url }}">대표 글 {{ site.data.picks.size }}편 보기</a></p>
 </section>
 
 <section class="work bye" id="contact">

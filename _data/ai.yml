@@ -1,0 +1,23 @@
+# 홈 "AI 활용" 구역. 글에 있는 사실만 쓴다. 잘된 것과 놓친 것을 같이 적는다.
+# steps.who: AI가 한 일이면 ai: true. cases: 아래 두 칸
+# 숫자는 2026-12-22에 내 이름으로 병합된 chagok-backend PR 44개의 본문을 센 값이다.
+#   28 = "계획을 보고했고, 내가 확인한 뒤 구현했다"에 체크한 PR, 33 = AI 리뷰 에이전트 점검 기록이 있는 PR
+name: "차곡 백엔드에서 AI와 일한 순서"
+url: "https://github.com/OneMonthproJect/chagok-backend/pulls?q=is%3Apr+is%3Amerged+author%3Apaaaraaaeaaa"
+post: chagok-agent-skills-ci
+steps:
+  - { who: "나", title: "계획부터 확인", text: "AI가 계획을 보고하면 확인한 뒤 구현을 맡겼습니다. PR 44개 중 28개에 확인 기록이 있습니다." }
+  - { who: "리뷰 에이전트", ai: true, title: "PR 33개를 먼저 점검", text: "예약을 바꿀 때 버전 번호가 틀릴 수 있다는 지적을 받고 저장 방식을 바꿨습니다.", pr: 61, url: "https://github.com/OneMonthproJect/chagok-backend/pull/61" }
+  - { who: "나 + AI", title: "테스트로 증명", text: "10시 예약이 1시로 보이는 오류는, 고치기 전에 실패하고 고친 뒤 통과하는 테스트로 확인했습니다.", pr: 67, url: "https://github.com/OneMonthproJect/chagok-backend/pull/67" }
+  - { who: "팀원", title: "AI가 놓친 2건 발견", text: "예약 잠금 PR은 병합한 뒤 팀원 리뷰에서 문제가 더 나왔습니다. AI 점검만으로는 부족했습니다.", pr: 159, url: "https://github.com/OneMonthproJect/chagok-backend/pull/159" }
+cases:
+  - tone: moneybeetle
+    title: "AI 리뷰가 제안한 수정, 꺼 보고 확인하기"
+    text: "취소한 탈퇴 인증이 되살아나는 문제였습니다. 제안대로 고친 뒤, 그 코드를 끄면 테스트가 다시 실패하는 것까지 봤습니다."
+    result: "재현 테스트 실패 1 → 0"
+    post: moneybeetle-withdraw-cancel-generation
+  - tone: chagok
+    title: "AI가 위험한 명령을 실행하지 못하게 막기"
+    text: "팀이 함께 쓰는 Claude Code 설정에서 빠져나갈 틈을 찾아 막고, 존재하지 않는 대상으로 시험했습니다."
+    result: "금지 규칙 16개 → 38개"
+    post: chagok-claude-code-guardrails
