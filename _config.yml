@@ -11,7 +11,7 @@ permalink: /posts/:title/
 markdown: kramdown
 kramdown:
   input: GFM
-exclude: [README.md, CLAUDE.md, Gemfile, Gemfile.lock]
+exclude: [scripts, README.md, CLAUDE.md, Gemfile, Gemfile.lock]
 
 # 글 Front Matter는 _templates/post.md 참고. 분류 목록은 _data/competencies.yml
 defaults:
