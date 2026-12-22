@@ -53,12 +53,13 @@
   /* ---------- 노트북(홈) ---------- */
   --lt-metal:   #77787B;  --lt-metal-2: #5C5D60;  --lt-metal-3: #3C3D3F;   /* 알루미늄: 밝은 면 · 기본 · 모서리 */
   --lt-bezel:   #050506;  --lt-key: #17171A;  --lt-key-text: #A9A9AF;
-  --lt-wall: #2B2E31;   /* 바탕화면: 단색 */
+  --lt-wall: #2B2E31;  --lt-wall-2: #33373B;   /* 바탕화면 · 배경 무늬: 단색 */
   --lt-icon: #FFFFFF;  --lt-icon-ink: #3A3D40;  --lt-icon-line: rgba(0,0,0,.1);   /* 도크 아이콘: 흰 판 + 짙은 선 (두 테마 공통) */
   --lt-floor: rgba(0,0,0,.6);  --shot-dim: .88;   /* 바닥 그림자 · 어두운 테마에서 캡처를 살짝 눌러 눈부심을 줄인다 */
   --lt-win:     #1D1D1D;  --lt-glass: #262626E6;
   --lt-shadow:  0 10px 30px rgba(0,0,0,.35);
   --scrim: rgba(0,0,0,.55);
+  --p-chagok: #A7A5FF;  --p-moneybeetle: #A5D66F;  --p-pinder: #6FCB9B;   /* 프로젝트 상세 창 포인트: 각 서비스 화면의 색 */
 
   /* ---------- Type ---------- */
   --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -141,7 +142,8 @@
 
   --lt-metal:   #E6E6E6;  --lt-metal-2: #CFCFD0;  --lt-metal-3: #A4A4A6;
   --lt-floor: rgba(30,30,30,.28);  --shot-dim: 1;
-  --lt-wall: #C9CDD0;
+  --lt-wall: #C9CDD0;  --lt-wall-2: #BEC3C7;
   --lt-win:     #FFFFFF;  --lt-glass: #FFFFFFD9;
   --lt-shadow:  0 10px 30px rgba(30,30,30,.16);
+  --p-chagok: #3F39D6;  --p-moneybeetle: #41701A;  --p-pinder: #14734A;
 }
