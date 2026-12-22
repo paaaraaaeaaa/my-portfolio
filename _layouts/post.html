@@ -8,7 +8,7 @@ layout: default
       <p class="article__back"><a href="{{ '/posts/' | relative_url }}">← 기술 글</a></p>
       {% if page.project %}<p class="article__proj">{% if proj.icon %}<img src="{{ proj.icon | relative_url }}" alt="" width="28" height="28">{% endif %}<b>{{ page.project }}</b>{% if page.period %}<span>{{ page.period }}</span>{% endif %}</p>{% endif %}
       <h1 class="article__title">{{ page.title }}</h1>
-      <p class="meta">{% for r in page.roles %}<span>{{ r.name | remove: " 역량" }}, {{ r.main }}</span>{% endfor %}</p>
+      <p class="meta">{% if page.project_type %}<span>{{ page.project_type | join: ", " }}</span>{% endif %}{% for r in page.roles %}<span>{{ r.name | remove: " 역량" }}, {{ r.main }}</span>{% endfor %}</p>
     </header>
     {% if page.cover %}<img class="article__cover" src="{{ page.cover | relative_url }}" alt="">{% endif %}
     <div class="article__body">{{ content }}</div>

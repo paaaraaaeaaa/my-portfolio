@@ -27,15 +27,15 @@ if (self !== top) document.addEventListener('click', function (e) {
   document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('img, .pv, .talk__deck')) e.preventDefault(); });
 });
 
-// 기술 글: 직군 탭. "전체"면 사이드바 없이 글만, 직군을 고르면 그 직군의 세부 역량 목록이 왼쪽에 나온다.
-// 글은 data-roles "|직군|", data-comps "|직군/역량|". 프로젝트(data-project)도 함께 걸린다. 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
+// 기술 글: 푼 문제(data-types "|묶음|") 하나 + 직군(data-roles "|직군|") 여러 개 + 프로젝트 + 제목 검색으로 거른다.
+// 직군은 고른 것을 모두 쓴 글만 남긴다. 걸러진 글은 한 쪽에 PER개씩 쪽 넘김
 (function () {
   var sec = document.querySelector('.posts-sec');   // 전체 글 페이지(/posts/)에만 있다
   if (!sec) return;
   var all = function (s, root) { return [].slice.call((root || sec).querySelectorAll(s)); };
-  var rows = all('.post-row'), tabs = all('.tab'), navs = all('.areas');
-  var body = sec.querySelector('.posts-sec__body'), search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
-  var role = '', comp = '', page = 0, PER = 8;
+  var rows = all('.post-row'), tabs = all('.tab'), roleBtns = all('.role--btn');
+  var search = sec.querySelector('.search'), empty = sec.querySelector('.empty');
+  var type = '', roles = [], page = 0, PER = 8;
   var pager = sec.querySelector('.pager'), pbtn = all('.pager__btn');
   // 홈의 "기술 글 N편"은 /posts/?project=키 로 온다. 고른 프로젝트는 주소에도 남겨 새로고침해도 유지한다
   var projs = all('.projs__btn'), proj = new URLSearchParams(location.search).get('project') || '';
@@ -49,29 +49,28 @@ if (self !== top) document.addEventListener('click', function (e) {
   });
   var has = function (el, key, v) { return el.dataset[key].indexOf('|' + v + '|') !== -1; };
   function apply() {
-    var q = search.value.trim().toLowerCase(), shown = 0;
-    var pool = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && (!role || has(r, 'roles', role)) && r.textContent.toLowerCase().indexOf(q) !== -1; });
-    navs.forEach(function (nav) {
-      nav.hidden = nav.dataset.for !== role;
-      if (nav.hidden) return;
-      all('.area', nav).forEach(function (b) {
-        var c = b.dataset.comp;
-        var cnt = c ? pool.filter(function (r) { return has(r, 'comps', role + '/' + c); }).length : pool.length;
-        b.querySelector('b').textContent = cnt;
-        b.classList.toggle('is-empty', cnt === 0);
-        b.classList.toggle('is-on', c === comp);
-      });
+    var q = search.value.trim().toLowerCase();
+    var base = rows.filter(function (r) { return (!proj || r.dataset.project === proj) && r.querySelector('.post-row__title').textContent.toLowerCase().indexOf(q) !== -1; });
+    var withRoles = function (list, rs) { return list.filter(function (r) { return rs.every(function (x) { return has(r, 'roles', x); }); }); };
+    var withType = function (list, t) { return t ? list.filter(function (r) { return has(r, 'types', t); }) : list; };
+    var pool = withRoles(base, roles), hits = withType(pool, type);
+    tabs.forEach(function (t) {
+      t.setAttribute('aria-pressed', t.dataset.type === type);
+      t.querySelector('b').textContent = withType(pool, t.dataset.type).length;
     });
-    body.classList.toggle('has-side', !!role);
-    var hits = pool.filter(function (r) { return !comp || has(r, 'comps', role + '/' + comp); });
+    // 더 고르면 0편이 되는 직군은 누를 수 없게 한다
+    roleBtns.forEach(function (b) {
+      var on = roles.indexOf(b.dataset.role) !== -1;
+      b.setAttribute('aria-pressed', on);
+      b.disabled = !on && !withRoles(hits, [b.dataset.role]).length;
+    });
     var pages = Math.max(1, Math.ceil(hits.length / PER));
     page = Math.min(page, pages - 1);
     rows.forEach(function (r) {
       var i = hits.indexOf(r);
       r.hidden = i < page * PER || i >= (page + 1) * PER;
     });
-    shown = hits.length;
-    if (rows.length) empty.hidden = shown > 0;
+    if (rows.length) empty.hidden = hits.length > 0;
     pager.hidden = pages < 2;
     pager.querySelector('.pager__cur').textContent = page + 1;
     pager.querySelector('.pager__total').textContent = pages;
@@ -85,14 +84,14 @@ if (self !== top) document.addEventListener('click', function (e) {
       sec.scrollIntoView({ block: 'start' });
     });
   });
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () {
-      role = t.dataset.role; comp = '';
-      tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t); });
+  tabs.forEach(function (t) { t.addEventListener('click', function () { type = t.dataset.type; reset(); }); });
+  roleBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = roles.indexOf(b.dataset.role);
+      if (i === -1) roles.push(b.dataset.role); else roles.splice(i, 1);
       reset();
     });
   });
-  all('.area').forEach(function (b) { b.addEventListener('click', function () { comp = b.dataset.comp; reset(); }); });
   search.addEventListener('input', reset);
   markProj(); apply();
 })();
