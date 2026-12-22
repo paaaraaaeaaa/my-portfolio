@@ -128,6 +128,111 @@
   });
 })();
 
+// 프로젝트 창의 실행해 보기. 한 단계 = [안내 문장, { 조각: 상태 }, { 글자 칸: 글 }, { 조각: [x, y] }]. 조각 이름은 _includes/demo-*.html의 data-n
+(function () {
+  var FLOWS = {
+    chagok: [{
+      end: ['예약 2건 저장', 'bad'], start: [{ lock: 'off' }, { lockT: '잠금 없음' }],
+      steps: [
+        ['A와 B가 동시에 겹침을 확인합니다.', { reqA: 'on', reqB: 'on', check: 'on' }, {}, { A: [186, 142], B: [234, 142] }],
+        ['아직 저장된 예약이 없어 둘 다 통과합니다.', { save: 'on', check: '' }, {}, { A: [186, 210], B: [234, 210] }],
+        ['A가 10시에 저장됩니다.', { cardA: 'on' }, { resA: '200 저장됨' }, { A: [414, 146] }],
+        ['B도 같은 차량, 같은 시각에 저장됩니다.', { cardA: 'bad', cardB: 'bad', B: 'bad', save: '' }, { resB: '200 저장됨' }, { B: [322, 177] }]
+      ]
+    }, {
+      end: ['1건 저장, 1건 거절', 'good'], start: [{}, {}],
+      steps: [
+        ['A가 차량 행을 먼저 잠갔습니다. B는 풀릴 때까지 기다립니다.', { reqA: 'on', reqB: 'wait', lock: 'on', B: 'wait' }, { lockT: '행 잠금: A' }, { A: [186, 74], B: [234, 74] }],
+        ['잠근 채로 겹치는 예약이 없는지 확인합니다.', { check: 'on' }, {}, { A: [186, 142] }],
+        ['A를 저장하고 잠금을 풉니다.', { check: '', save: 'on', cardA: 'good' }, { resA: '200 저장됨' }, { A: [414, 146] }],
+        ['이제 B가 확인합니다. A의 예약이 보입니다.', { save: '', check: 'on', B: '' }, { lockT: '행 잠금: B' }, { B: [234, 142] }],
+        ['B는 이유와 함께 거절됩니다. 예약표에는 한 건만 남습니다.', { check: '', lock: '', reqB: 'good' }, { lockT: '행 잠금', resB: '409 거절' }, { B: [105, 202] }]
+      ]
+    }],
+    moneybeetle: [{
+      end: ['인증이 되살아남', 'bad'], start: [{ mem: 'off', gen: 'off' }, {}],
+      steps: [
+        ['인증번호를 요청했습니다.', { btn: 'on', t1: 'on' }, { btnT: '요청 중' }, { head: [104, 0] }],
+        ['서버가 회원을 조회하고 있습니다.', { t1: '', t2: 'on' }, {}, { head: [150, 0] }],
+        ['그 사이 창을 닫아, 인증 상태를 지웠습니다.', { dlg: 'off', btn: 'off', cut: 'on' }, { btnT: '창 닫힘' }, { head: [234, 0] }],
+        ['그런데 먼저 출발한 요청이 인증번호를 저장합니다.', { t2: '', t3: 'bad', code: 'bad' }, { codeV: '저장됨' }, { head: [348, 0] }],
+        ['메일까지 나갑니다. 취소한 인증이 되살아났습니다.', { t4: 'bad', mail: 'bad' }, { mailV: '인증번호 메일 도착' }, { head: [439, 0] }]
+      ]
+    }, {
+      end: ['저장도 발송도 안 함', 'good'], start: [{}, { memV: '-', genV: '0', t3T: '비교', t4T: '그만둠' }],
+      steps: [
+        ['요청이 시작할 때 취소 횟수 0을 기억합니다.', { btn: 'on', t1: 'on', mem: 'on' }, { btnT: '요청 중', memV: '0' }, { head: [104, 0] }],
+        ['서버가 회원을 조회하고 있습니다.', { t1: '', t2: 'on' }, {}, { head: [150, 0] }],
+        ['창을 닫으면 상태를 지우고 취소 횟수를 1로 올립니다.', { dlg: 'off', btn: 'off', cut: 'on', gen: 'on' }, { btnT: '창 닫힘', genV: '1' }, { head: [234, 0] }],
+        ['저장하기 직전에 비교합니다. 기억한 0과 지금 1이 다릅니다.', { t2: '', t3: 'good', mem: 'wait', gen: 'wait' }, {}, { head: [348, 0] }],
+        ['그 사이 취소된 것을 알고 스스로 그만둡니다.', { t4: 'good', code: 'good', mail: 'good' }, {}, { head: [439, 0] }]
+      ]
+    }]
+  };
+
+  [].forEach.call(document.querySelectorAll('[data-demo]'), function (box) {
+    var kind = box.dataset.demo, part = {}, first = {}, mode = 0, tries = 0, timer;
+    var modes = [].slice.call(box.querySelectorAll('[data-mode]')), go = box.querySelector('[data-go]'), all = box.querySelector('[data-all]');
+    var msg = box.querySelector('.demo__msg'), score = box.querySelectorAll('.demo__score dd');
+    [].forEach.call(box.querySelectorAll('[data-n]'), function (el) {
+      part[el.dataset.n] = el;
+      first[el.dataset.n] = [el.dataset.s || '', el.tagName === 'text' ? el.textContent : null, el.getAttribute('style') || ''];
+    });
+    function draw(states, texts, spots) {
+      Object.keys(states || {}).forEach(function (k) { part[k].dataset.s = states[k]; });
+      Object.keys(texts || {}).forEach(function (k) { part[k].textContent = texts[k]; });
+      Object.keys(spots || {}).forEach(function (k) { part[k].style.transform = 'translate(' + spots[k][0] + 'px, ' + spots[k][1] + 'px)'; });
+    }
+    function finish(end) { score[mode].textContent = end[0]; score[mode].className = 'is-' + end[1]; }
+    function reset() {
+      clearTimeout(timer); tries = 0; go.disabled = false; if (all) all.disabled = false;
+      Object.keys(part).forEach(function (k) {
+        part[k].dataset.s = first[k][0]; part[k].setAttribute('style', first[k][2]);
+        if (first[k][1] !== null) part[k].textContent = first[k][1];
+      });
+      if (kind === 'pinder') { if (mode) draw({}, { cnt: '0번', lim: '한도 10번' }); }
+      else draw.apply(null, FLOWS[kind][mode].start);
+      msg.textContent = '버튼을 눌러 보세요.';
+    }
+    function play() {
+      var flow = FLOWS[kind][mode], i = 0;
+      reset(); go.disabled = true;
+      (function next() {
+        var s = flow.steps[i++];
+        msg.textContent = s[0]; draw(s[1], s[2], s[3]);
+        if (i < flow.steps.length) timer = setTimeout(next, 1500);
+        else { finish(flow.end); go.disabled = false; }
+      })();
+    }
+    // p:nder: 한 번 누르면 한 번 틀린다. 15번을 채우면 다음 누름에서 처음부터 다시 센다
+    function miss() {
+      if (tries === 15) reset();
+      var n = ++tries, stop = mode && n > 10, st = {}, tx = { pwV: '••••••', http: stop ? '429 차단' : '401 실패', say: stop ? '잠시 뒤 다시 시도' : '비밀번호가 틀림' };
+      st['c' + n] = stop ? 'stop' : !mode && n > 10 ? 'bad' : 'on'; st.pw = stop ? 'off' : 'on';
+      if (mode) { tx.cnt = n + '번'; part.bar.style.transform = 'scaleX(' + Math.min(n, 10) / 10 + ')'; }
+      draw(st, tx);
+      msg.textContent = stop ? n + '번째 시도는 한도를 넘어 429로 막습니다.' : mode ? n + '번째 오답. DB에 횟수를 적습니다.' : n + '번째 오답. 세지 않아서 또 시도할 수 있습니다.';
+      if (n === 15) finish(mode ? ['11번째부터 차단', 'good'] : ['15번 모두 시도 가능', 'bad']);
+    }
+    function burst() {
+      if (tries === 15) reset();
+      go.disabled = all.disabled = true;
+      (function next() {
+        miss();
+        if (tries < 15) timer = setTimeout(next, 220); else go.disabled = all.disabled = false;
+      })();
+    }
+    modes.forEach(function (b, k) {
+      b.addEventListener('click', function () {
+        mode = k; modes.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); reset();
+      });
+    });
+    go.addEventListener('click', kind === 'pinder' ? miss : play);
+    if (all) all.addEventListener('click', burst);
+    reset();
+  });
+})();
+
 // 발표 자료: 쪽 그림 줄을 옆으로 넘긴다. 버튼·화살표 키는 쪽 번호를 바로 바꾸고, 손으로 밀면 멈춘 뒤 스크롤 위치에서 읽는다
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
