@@ -1,10 +1,14 @@
 # 홈 "대표 프로젝트". 첫 항목이 넓은 대표 칸, 나머지는 작은 칸, other: true 는 "그 밖의 프로젝트" 한 줄.
 # 사실은 sources.md의 자료(포트폴리오 원본 06_포트폴리오.md, 이 저장소 글, PR)에 있는 것만 쓴다.
 # key 는 글 Front Matter의 project 값과 같아야 "관련 글"이 붙는다.
+# shot: 실제 화면 캡처(assets/images/work/, 16:10) / shot_alt: 캡처 설명 / icon: 노트북 바탕화면 아이콘
 # team: 팀 전체 사실 / mine: 내가 직접 한 일(홈 대표 칸은 3개, 작은 칸은 첫 항목만) / results: 검증 근거가 있는 결과, cond = 측정 조건(작은 글씨로 따로 보임)
 
 - key: "차곡"
   name: "차곡"
+  shot: "/assets/images/work/chagok.webp"
+  shot_alt: "차곡 홈 화면. 주간 예약 캘린더와 선택한 예약의 상세 정보"
+  icon: "/assets/images/work/chagok-icon.webp"
   tagline: "소규모 정비소 직원용 예약·고객 관리 CRM"
   period: "2026.11.22 ~ 2026.12.10"
   team: "5인 팀 (백엔드 3, 프론트엔드 2)"
@@ -28,6 +32,9 @@
 
 - key: "MoneyBeetle"
   name: "MoneyBeetle"
+  shot: "/assets/images/work/moneybeetle.webp"
+  shot_alt: "MoneyBeetle 모의투자 화면. 시즌 진행 현황, 투자 가능 금액, 가상 시세"
+  icon: "/assets/images/work/moneybeetle-icon.webp"
   tagline: "사회초년생을 위한 금융 용어·청약·모의투자 학습 서비스"
   period: "2026.11.06 ~ 2026.11.12 (개발 7일)"
   team: "4인 팀 (기능별로 백엔드·프론트엔드 겸임)"
@@ -48,6 +55,9 @@
 
 - key: "p:nder"
   name: "p:nder"
+  shot: "/assets/images/work/pinder.webp"
+  shot_alt: "p:nder 여행지 탐색 화면. 제주도, 부산, 경주 여행지 사진 목록"
+  icon: "/assets/images/work/pinder-icon.webp"
   tagline: "방문지를 넣으면 여행 동선을 짜 주는 서비스"
   period: "2026.09"
   team: "팀 프로젝트 (AI 일정 생성 로직은 팀원 담당)"
