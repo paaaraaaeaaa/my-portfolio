@@ -91,14 +91,18 @@ home: true
 
 <section class="work" id="projects">
   <h2>프로젝트</h2>
-  <ul>
+  <ul class="list">
     {%- for p in projs %}{% assign r = p.results | first %}
     <li class="item">
-      <div class="item__desk"><img src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy"></div>
-      <div class="item__body">
-        <img class="item__icon" src="{{ p.icon | relative_url }}" alt="" width="44" height="44" loading="lazy">
-        <div><h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3><p>{{ p.tagline }}</p></div>
-        <div class="item__foot"><p class="item__result"><b>{{ r.value }}</b>{{ r.label }}</p><p class="item__run">{% if p.live %}<a href="{{ p.live }}" target="_blank" rel="noopener">서비스 열기 ↗</a>{% else %}로컬 시연{% endif %}</p></div>
+      <img class="item__shot" src="{{ p.shot | relative_url }}" alt="{{ p.shot_alt }}" width="1600" height="1000" loading="lazy">
+      <div class="item__main">
+        <h3><button type="button" data-sheet="sheet-{{ forloop.index }}">{{ p.name }}</button></h3>
+        <p>{{ p.tagline }}</p>
+        <p class="item__role">{{ p.role }}</p>
+      </div>
+      <div class="item__side">
+        <p><b>{{ r.value }}</b>{{ r.top | default: r.label }}</p>
+        <p class="item__run">{% if p.live %}<a href="{{ p.live }}" target="_blank" rel="noopener">서비스 열기 ↗</a>{% else %}로컬 시연{% endif %}</p>
       </div>
     </li>
     {%- endfor %}
@@ -109,17 +113,16 @@ home: true
 <section class="work" id="ai">
   <h2>AI를 쓰고 검증하는 방법</h2>
   {%- assign ai = site.data.ai %}{% assign post = site.posts | where: "slug", ai.post | first %}
-  <div class="aiflow">
-    <p class="aiflow__bar"><b>{{ ai.name }}</b><a href="{{ ai.url }}" target="_blank" rel="noopener">PR 전체 보기 ↗</a><a href="{{ post.url | relative_url }}">자세한 글</a></p>
-    <ol>
-      {%- for t in ai.steps %}
-      <li{% if t.ai %} class="is-ai"{% endif %}><span class="aiflow__who">{{ t.who }}</span><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{% if t.pr %}<a href="{{ t.url }}" target="_blank" rel="noopener">PR #{{ t.pr }} ↗</a>{% endif %}</li>
-      {%- endfor %}
-    </ol>
-  </div>
-  <ul class="aicases">
+  <p class="lead">{{ ai.name }} <a href="{{ ai.url }}" target="_blank" rel="noopener">PR 전체 보기 ↗</a><a href="{{ post.url | relative_url }}">자세한 글</a></p>
+  <ol class="list">
+    {%- for t in ai.steps %}
+    <li class="line"><span class="line__key">{{ t.who }}</span><h3>{{ t.title }}</h3><p>{{ t.text }}</p>{% if t.pr %}<a href="{{ t.url }}" target="_blank" rel="noopener">PR #{{ t.pr }} ↗</a>{% endif %}</li>
+    {%- endfor %}
+  </ol>
+  <h3 class="sub">다른 사례</h3>
+  <ul class="list">
     {%- for c in ai.cases %}{% assign cp = site.data.projects | where: "tone", c.tone | first %}{% assign post = site.posts | where: "slug", c.post | first %}
-    <li><a href="{{ post.url | relative_url }}"><img src="{{ cp.icon | relative_url }}" alt="{{ cp.name }}" width="44" height="44" loading="lazy"><div><h3>{{ c.title }}</h3><p>{{ c.text }}</p><b>{{ c.result }}</b></div></a></li>
+    <li class="line"><span class="line__key">{{ cp.name }}</span><h3>{{ c.title }}</h3><p>{{ c.text }} <b>{{ c.result }}</b></p><a href="{{ post.url | relative_url }}">자세한 글</a></li>
     {%- endfor %}
   </ul>
 </section>
@@ -252,9 +255,9 @@ home: true
 {%- comment -%} 기술 글: 프로젝트마다 대표 글 한 편(_data/projects.yml의 pick). 고르고 찾는 일은 /posts/ 에서 한다 {%- endcomment %}
 <section class="work" id="posts">
   <h2>기술 글</h2>
-  <ul class="picks">
+  <ul class="list">
     {%- for p in site.data.projects %}{% assign post = site.posts | where: "slug", p.pick | first %}{% if post %}
-    <li><a href="{{ post.url | relative_url }}">{% if p.icon %}<img src="{{ p.icon | relative_url }}" alt="" width="40" height="40" loading="lazy">{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}<span>{{ post.title }}<small>{{ p.name }}</small></span></a></li>
+    <li><a class="pick" href="{{ post.url | relative_url }}"><span>{{ p.name }}</span><b>{{ post.title }}</b></a></li>
     {%- endif %}{% endfor %}
   </ul>
   <p class="picks__all"><a href="{{ '/posts/' | relative_url }}">대표 글 {{ site.data.picks.size }}편 보기</a></p>

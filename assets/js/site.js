@@ -99,6 +99,7 @@ if (self !== top) document.addEventListener('click', function (e) {
   });
   search.addEventListener('input', reset);
   more.addEventListener('click', function () { type = ''; reset(); sec.scrollIntoView({ block: 'start' }); });
+  sec.querySelector('.narrow').open = !!proj;   // 프로젝트를 고른 채로 오면 무엇으로 걸렀는지 보이게 펼친다
   markProj(); apply();
 
   // 푼 문제 ↔ 역량 보기. 고른 기준은 주소(?by=skill&role=직군)에 남기고, 글의 역량 링크는 #역량 자리로 바로 온다
