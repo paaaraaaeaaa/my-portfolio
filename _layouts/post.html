@@ -8,12 +8,12 @@ layout: default
       <p class="article__back"><a href="{{ '/posts/' | relative_url }}">← 기술 글</a></p>
       {% if page.project %}<p class="article__proj">{% if proj.icon %}<img src="{{ proj.icon | relative_url }}" alt="" width="28" height="28">{% endif %}<b>{{ page.project }}</b>{% if page.period %}<span>{{ page.period }}</span>{% endif %}</p>{% endif %}
       <h1 class="article__title">{{ page.title }}</h1>
-      {% if page.roles %}<dl class="used" aria-label="글 분류">
+      {% if page.roles %}<details class="narrow"><summary>이 글에 쓴 역량과 태그</summary><dl class="used">
         {%- for r in page.roles %}<div><dt>{{ r.name | remove: " 역량" }}</dt><dd>{% for i in r.items %}<a class="role{% if i == r.main %} role--main{% endif %}" href="{{ '/posts/' | relative_url }}?by=skill#{{ r.name | append: '-' | append: i | slugify }}">{{ i }}</a>{% endfor %}</dd></div>{% endfor %}
         <div><dt>프로젝트 유형</dt><dd>{% for t in page.project_type %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
         <div><dt>포트폴리오 항목</dt><dd>{% for t in page.portfolio_items %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
         <div><dt>문제해결 태그</dt><dd>{% for t in page.tags %}<a class="role" href="{{ '/posts/' | relative_url }}?q={{ t | url_encode }}">{{ t }}</a>{% endfor %}</dd></div>
-      </dl>{% endif %}
+      </dl></details>{% endif %}
     </header>
     {% if page.cover %}<img class="article__cover" src="{{ page.cover | relative_url }}" alt="">{% endif %}
     <div class="article__body">{{ content }}</div>

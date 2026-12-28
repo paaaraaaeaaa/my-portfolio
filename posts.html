@@ -15,23 +15,24 @@ permalink: /posts/
     <button type="button" data-go="skill" aria-pressed="false">역량으로 보기</button>
   </div>
   <div class="view" data-view="problem">
-  <div class="posts-sec__head">
+  <input class="search" type="search" placeholder="제목, 태그 검색" aria-label="기술 글 제목, 유형, 항목, 태그 검색">
+  <div class="tabs" role="group" aria-label="푼 문제">
+    <button class="tab" type="button" aria-pressed="true" data-type="">전체 <b></b></button>
+    {%- for g in site.data.problem_types %}<button class="tab" type="button" aria-pressed="false" data-type="{{ g.name }}">{{ g.name }} <b></b></button>{% endfor %}
+  </div>
+  <details class="narrow">
+    <summary>프로젝트·직군으로 좁히기</summary>
     <div class="projs" role="group" aria-label="프로젝트">
       <button class="projs__btn" type="button" data-project="" aria-pressed="true">모든 프로젝트</button>
       {%- for p in site.data.projects %}
       <button class="projs__btn" type="button" data-project="{{ p.key }}" aria-pressed="false">{% if p.icon %}<img src="{{ p.icon | relative_url }}" alt="" width="24" height="24">{% endif %}{{ p.name }}</button>
       {%- endfor %}
     </div>
-    <input class="search" type="search" placeholder="제목, 태그 검색" aria-label="기술 글 제목, 유형, 항목, 태그 검색">
-  </div>
-  <div class="tabs" role="group" aria-label="푼 문제">
-    <button class="tab" type="button" aria-pressed="true" data-type="">전체 <b></b></button>
-    {%- for g in site.data.problem_types %}<button class="tab" type="button" aria-pressed="false" data-type="{{ g.name }}">{{ g.name }} <b></b></button>{% endfor %}
-  </div>
   <div class="roles" role="group" aria-label="직군, 여러 개 선택 가능">
     <span class="roles__label">함께 쓴 직군</span>
     {%- for g in site.data.competencies %}<button class="role role--btn" type="button" aria-pressed="false" data-role="{{ g.name }}">{{ g.name | remove: ' 역량' }}</button>{% endfor %}
   </div>
+  </details>
   <div class="posts-sec__list">
       {%- if site.posts.size > 0 %}
       <ul class="posts">
@@ -46,8 +47,7 @@ permalink: /posts/
             {% if proj.icon %}<img class="post-row__icon" src="{{ proj.icon | relative_url }}" alt="" width="44" height="44">{% else %}<svg class="post-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M5 19h14M8.5 15l3-4 2.5 2 4-6"/></svg>{% endif %}
             <h3 class="post-row__title">{{ post.title }}</h3>
             {% if post.excerpt %}<p class="post-row__excerpt">{{ post.excerpt | strip_html | strip_newlines }}</p>{% endif %}
-            <p class="meta"><span>{{ post.project }}</span><span>{{ post.project_type | join: ", " }}</span></p>
-            <p class="post-row__roles">{% for g in site.data.competencies %}{% if roles contains g.name %}<span class="role">{{ g.name | remove: " 역량" }}</span>{% endif %}{% endfor %}</p>
+            <p class="meta"><span>{{ post.project }}</span><span>{{ post.project_type | join: ", " }}</span><span>{% assign sep = "" %}{% for g in site.data.competencies %}{% if roles contains g.name %}{{ sep }}{{ g.name | remove: " 역량" }}{% assign sep = ", " %}{% endif %}{% endfor %}</span></p>
           </a>
         </li>
         {%- endif %}{% endfor %}{% endfor %}

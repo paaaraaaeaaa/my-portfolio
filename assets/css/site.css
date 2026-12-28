@@ -92,7 +92,16 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .contact__links a:hover { text-decoration: underline; }
 
 /* 기술 글: 프로젝트·검색 / 푼 문제 탭 / 직군(여러 개) / 글 */
-.posts-sec__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+/* 접어 둔 것: 목록의 프로젝트·직군 고르기, 글 머리의 역량·태그 */
+.narrow summary { width: fit-content; padding: var(--s-3) 0; font-size: var(--fs-sm); color: var(--c-text-2); cursor: pointer; }
+.narrow summary:hover { color: var(--c-text); }
+.archive .narrow { margin-bottom: var(--s-5); }
+.archive .narrow .roles { padding: var(--s-3) 0 0; }
+.article .used { margin-top: var(--s-2); }
+.view > .search { display: block; margin-bottom: var(--s-4); }
+@media (min-width: 641px) {
+  .view > .search { position: relative; max-width: 18rem; margin: calc(-2.75rem - var(--s-5)) 0 var(--s-5) auto; }   /* 보는 기준 버튼과 같은 줄, 오른쪽 */
+}
 .projs { display: flex; gap: var(--s-2); overflow-x: auto; padding: 1px; scrollbar-width: none; }
 .projs__btn { flex: none; display: flex; align-items: center; gap: var(--s-2); height: 2.5rem; padding: 0 var(--s-3); border: 1px solid var(--c-line); border-radius: var(--r-sm); background: none; color: var(--c-text-2); font: inherit; font-size: var(--fs-xs); cursor: pointer; transition: color var(--dur-fast), border-color var(--dur-fast); }
 .projs__btn img { border-radius: 5px; object-fit: contain; background: var(--lt-icon); }
@@ -111,12 +120,8 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .role--btn:hover { color: var(--c-text); border-color: var(--c-line-strong); }
 .role--btn[aria-pressed="true"] { border-color: var(--c-text); color: var(--c-text); font-weight: var(--fw-medium); }
 .role--btn:disabled { opacity: .45; cursor: default; }
-.post-row__roles { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: var(--s-3) 0 0; }
 .posts-sec__list .posts > .post-row:first-child, .posts-sec__list .empty { border-top: 0; }
 .posts-sec__list .posts > .post-row:first-child a { padding-top: 0; }
-@media (max-width: 800px) {
-  .posts-sec__head .search { max-width: none; }
-}
 
 /* 기술 글: 보는 기준(푼 문제 / 역량) */
 .view[hidden], .skills[hidden] { display: none; }
@@ -134,7 +139,7 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 .skill__list a:hover b { color: var(--c-signal); }
 .skill__list :is(img, svg) { flex: none; width: 24px; height: 24px; margin-top: 2px; border-radius: 6px; object-fit: contain; background: var(--lt-icon); box-shadow: 0 0 0 1px var(--c-line); }
 .skill__list svg { padding: 4px; fill: none; stroke: var(--lt-icon-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.skill__list b { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1.6; }
+.skill__list b { display: block; font-size: var(--fs-base); font-weight: var(--fw-medium); line-height: 1.6; }
 .skill__list small, .article__more small { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.6; color: var(--c-text-3); }
 .skill__more summary { width: fit-content; padding: var(--s-2) 0; font-size: var(--fs-xs); color: var(--c-text-2); cursor: pointer; }
 .skill__more summary:hover { color: var(--c-text); }
@@ -153,18 +158,18 @@ section[id] { scroll-margin-top: 56px; }  /* 상단바 높이만큼 */
 }
 
 /* 목록 */
-.search { width: 100%; max-width: 240px; height: 2.5rem; font: inherit; font-size: var(--fs-xs); color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 0 var(--s-3); }
+.search { width: 100%; max-width: 24rem; height: 2.75rem; font: inherit; font-size: var(--fs-sm); color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); padding: 0 var(--s-3); }
 .search:focus { border-color: var(--c-signal); outline: none; }
 .posts { list-style: none; margin: 0; padding: 0; }
 .post-row { border-top: 1px solid var(--c-line); }
-.post-row a { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: var(--s-4); padding: var(--s-5) 0; text-decoration: none; }
+.post-row a { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: var(--s-4); padding: var(--s-6) 0; text-decoration: none; }
 .post-row a > * { grid-column: 2; }
-.post-row a > .post-row__icon { grid-column: 1; grid-row: 1 / span 4; width: 2.75rem; height: 2.75rem; border-radius: var(--r-sm); object-fit: contain; background: var(--lt-icon); box-shadow: 0 0 0 1px var(--c-line); }
+.post-row a > .post-row__icon { grid-column: 1; grid-row: 1 / span 3; width: 2.75rem; height: 2.75rem; border-radius: var(--r-sm); object-fit: contain; background: var(--lt-icon); box-shadow: 0 0 0 1px var(--c-line); }
 svg.post-row__icon { padding: .6rem; fill: none; stroke: var(--lt-icon-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .post-row a:hover .post-row__title { color: var(--c-signal); }
 /* 제목은 다 보이고 요약만 2줄까지 */
-.post-row__title { margin: 0 0 var(--s-2); font-size: var(--fs-md); line-height: 1.5; word-break: keep-all; text-wrap: pretty; }
-.post-row__excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 0 0 var(--s-2); font-size: var(--fs-xs); line-height: 1.7; color: var(--c-text-2); word-break: keep-all; }
+.post-row__title { margin: 0 0 var(--s-2); font-size: var(--fs-lg); line-height: 1.45; letter-spacing: -.01em; word-break: keep-all; text-wrap: pretty; }
+.post-row__excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 0 0 var(--s-3); font-size: var(--fs-sm); line-height: 1.7; color: var(--c-text-2); word-break: keep-all; }
 .post-row .meta { font-size: var(--fs-xs); }
 .meta { margin: 0; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
 .meta span + span::before { content: "|"; margin: 0 var(--s-2); color: var(--c-line-strong); }
