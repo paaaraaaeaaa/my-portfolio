@@ -10,16 +10,16 @@
 | 대표 포트폴리오 원본 | `C:\job-planning\output\_직군공통\06_포트폴리오.md` (PDF는 같은 폴더 `06_포트폴리오_v2.pdf`, 사이트에는 전화번호를 가린 `06_포트폴리오_v2_사이트용.pdf`만 쓴다, 생성은 `06_포트폴리오_생성_v2.py`. 이 저장소에는 넣지 않는다) | 프로젝트별 핵심 성과·수치·PR 번호의 1차 근거 |
 | 경력·프로젝트 경험 초안 | `C:\job-planning\output\_직군공통\04_프로젝트경험_초안.md` | 맡은 역할, 협업 방식 |
 | 백엔드 직군 역량 일반화 | `C:\job-planning\output\_직군공통\백엔드개발자_역량일반화.md` | 어떤 역량을 앞세울지 고를 때만. 글 근거로는 쓰지 않는다 |
-| 학습 블로그 학습노트·문제풀이 | `C:\my-blog\_posts\Cloud\` | 개념 설명을 보탤 때만. 프로젝트 성과 근거로는 쓰지 않는다 |
+| 학습 블로그 학습노트·문제풀이 | `C:\paaaraaaeaaa\my-blog\_posts\Cloud\` | 개념 설명을 보탤 때만. 프로젝트 성과 근거로는 쓰지 않는다 |
 | 이미 쓴 포트폴리오 글 | 이 저장소 `_posts\` | 같은 문제를 두 번 쓰지 않도록 먼저 확인 |
 
 ## 프로젝트
 
 | 프로젝트 | 기간 | 맡은 몫 | 자료 |
 |----------|------|---------|------|
-| 차곡 (소규모 정비소 예약 CRM) | 2026.11.22 ~ 2026.12.10 | PM, 백엔드 (예약 도메인) | 블로그 `C:\my-blog\_posts\Projects\2026-12-10-chagok*.md` 4편 · 개인 성과 발표 `C:\OneMonthProj\김예린＿개인성과발표.pdf`(비공개) · 저장소 github.com/OneMonthproJect (PR #67, #115, #122, #159, #291) |
-| MoneyBeetle (금융 학습 플랫폼) | 2026.11.06 ~ 2026.11.12 | DBA, 백엔드 (회원 인증, 보상·출석, 관리자 운영 API), 관리자 화면 | 블로그 `C:\my-blog\_posts\Projects\2026-11-1*-moneybeetle*.md` 6편 · 저장소 github.com/bukkeu/my-home-finish (PR #284, #342) |
-| p:nder (AI 여행 동선) | 2026.09 | 풀스택 (플래너 로직, 인증, 일정 API, AI 도우미 화면 삽입. AI 일정 생성 로직은 팀원 담당) | 블로그 `C:\my-blog\_posts\Projects\2026-09-*-pinder*.md` 5편 · 라이브 pinder-one.vercel.app |
+| 차곡 (소규모 정비소 예약 CRM) | 2026.11.22 ~ 2026.12.10 | PM, 백엔드 (예약 도메인) | 블로그 `C:\paaaraaaeaaa\my-blog\_posts\Projects\2026-12-10-chagok*.md` 4편 · 개인 성과 발표 `C:\OneMonthProj\김예린＿개인성과발표.pdf`(비공개) · 저장소 github.com/OneMonthproJect (PR #67, #115, #122, #159, #291) |
+| MoneyBeetle (금융 학습 플랫폼) | 2026.11.06 ~ 2026.11.12 | DBA, 백엔드 (회원 인증, 보상·출석, 관리자 운영 API), 관리자 화면 | 블로그 `C:\paaaraaaeaaa\my-blog\_posts\Projects\2026-11-1*-moneybeetle*.md` 6편 · 저장소 github.com/bukkeu/my-home-finish (PR #284, #342) |
+| p:nder (AI 여행 동선) | 2026.09 | 풀스택 (플래너 로직, 인증, 일정 API, AI 도우미 화면 삽입. AI 일정 생성 로직은 팀원 담당) | 블로그 `C:\paaaraaaeaaa\my-blog\_posts\Projects\2026-09-*-pinder*.md` 5편 · 라이브 pinder-one.vercel.app |
 | 성남시 교통사고 위험 예측 플랫폼 | 2026.05 | 백엔드 (FastAPI 추론 서버) | 포트폴리오 원본 6쪽뿐. 자료는 다른 팀원 담당이라 지금은 글로 쓰지 않는다 (2026-12-15 확인) |
 | 오프라인 강화학습 비교 연구 | 2026.09 ~ 진행 중 | 단독 연구 | 연구 발표자료 `C:\Users\user\Downloads\2024132172_김예린_모바일헬스및중환자치료데이터에서오프라인강화학습과지도학습의성능비교연구.pptx` · 포트폴리오 원본 6쪽 |
 
