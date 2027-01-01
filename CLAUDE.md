@@ -1,6 +1,6 @@
 # CLAUDE.md — 포트폴리오 사이트
 
-김예린의 포트폴리오 사이트 (paaaraaaeaaa.github.io/my-portfolio). 디자인 토큰 이름은 학습 블로그(`C:\my-blog`)와 같고 값은 따로 간다.
+김예린의 포트폴리오 사이트 (paaaraaaeaaa.github.io/my-portfolio). 디자인 토큰 이름은 학습 블로그(`C:\paaaraaaeaaa\my-blog`)와 같고 값은 따로 간다.
 
 - 기술 글은 `/portfolio-post` 스킬로 쓴다. 형식·자료·역량 가이드는 `.claude/skills/portfolio-post/`.
 - `/posts/`의 큰 분류는 푼 문제다: 글의 `project_type`을 `_data/problem_types.yml`이 5개로 묶는다. 새 `project_type` 값을 쓰면 이 파일에도 넣는다. 직군은 `roles`에 있는 것을 모두 같은 크기로 보여 주고, 여러 개를 함께 골라 거른다.
@@ -13,4 +13,4 @@
 - 글은 내 자료(`sources.md`)에 있는 사실만 쓴다. 참고 기술블로그 예시는 틀만 빌리고 문장·사례는 가져오지 않는다.
 - 색·글꼴·간격은 `assets/css/tokens.css`의 변수만 쓴다. 이름은 블로그와 같지만 색·모서리·UI 글꼴 값은 다르다(블로그 = 터미널, 포트폴리오 = 노트북). 공통 스타일은 `site.css`, 홈 전용은 `home.css`·`home.js`. 터미널 문구(`$`, `##`)는 쓰지 않는다.
 - 커밋·push는 사용자가 확인한 뒤에만. push 뒤 배포 확인은 사용자가 시킬 때만.
-- 로컬 빌드: `BUNDLE_GEMFILE=C:/my-blog/Gemfile bundle exec jekyll build -s C:/my-portfolio -d <스크래치 폴더>`
+- 로컬 빌드: `BUNDLE_GEMFILE=C:/paaaraaaeaaa/my-blog/Gemfile bundle exec jekyll build -s C:/paaaraaaeaaa/my-portfolio -d <스크래치 폴더>`

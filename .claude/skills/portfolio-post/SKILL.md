@@ -59,6 +59,6 @@ description: 내 프로젝트 자료(블로그 회고·연동기, 포트폴리�
 
 ### 5. 보여 주고 확인
 - 초안 경로, 장면 요약, 물을 것, 필요한 그림을 보여 준다. 물을 것에 답을 받으면 글에 반영한다.
-- 로컬 확인이 필요하면 `C:\my-blog`의 Gemfile로 빌드한다:
-  `BUNDLE_GEMFILE=C:/my-blog/Gemfile bundle exec jekyll build -s C:/my-portfolio -d <스크래치 폴더>`
+- 로컬 확인이 필요하면 `C:\paaaraaaeaaa\my-blog`의 Gemfile로 빌드한다:
+  `BUNDLE_GEMFILE=C:/paaaraaaeaaa/my-blog/Gemfile bundle exec jekyll build -s C:/paaaraaaeaaa/my-portfolio -d <스크래치 폴더>`
 - **사용자가 확인한 뒤에만** 커밋·push 한다. push 뒤 배포 확인은 사용자가 시킬 때만 한다.
